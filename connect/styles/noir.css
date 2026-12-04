@@ -412,15 +412,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   font-size: 1.0625rem;
   line-height: 1.75;
 }
-.hero-promise {
-  margin-top: 24px;
-  color: var(--text);
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
-  line-height: 1.25;
-  letter-spacing: -.01em;
-}
-.hero-support { margin-top: 8px; font-size: 1rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 36px; }
 .page-updated {
   order: 9;
@@ -686,18 +677,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     radial-gradient(90% 60% at 100% 100%, rgba(90, 22, 48, .4), transparent 70%);
   transition: opacity .45s;
 }
-.service-index {
-  display: block;
-  margin-bottom: 46px;
-  color: transparent;
-  font: 500 4.5rem/1 var(--serif);
-  letter-spacing: -.02em;
-  -webkit-text-stroke: 1px rgba(217, 183, 126, .6);
-  transition: -webkit-text-stroke-color .45s, text-shadow .45s;
-}
-.card .eyebrow { font-size: .6875rem; }
-.card .eyebrow::before { content: none; }
-.card h3 { margin: 12px 0 14px; font-size: 1.65rem; }
+.card h3 { margin: 0 0 14px; font-size: 1.65rem; }
 .card > p:last-child { font-size: 1rem; line-height: 1.7; }
 .card:target { border-color: var(--line-strong); }
 .card:target::before { transform: scaleX(1); }
@@ -710,10 +690,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   }
   .card:hover::before { transform: scaleX(1); }
   .card:hover::after { opacity: 1; }
-  .card:hover .service-index {
-    -webkit-text-stroke-color: var(--gold-hi);
-    text-shadow: 0 0 34px rgba(217, 183, 126, .45);
-  }
 }
 
 /* Process */
@@ -1003,9 +979,6 @@ textarea { min-height: 148px; resize: vertical; }
   .hero-copy > :nth-child(2) { animation-delay: .08s; }
   .hero-copy > :nth-child(3) { animation-delay: .2s; }
   .hero-copy > :nth-child(4) { animation-delay: .28s; }
-  .hero-copy > :nth-child(5) { animation-delay: .34s; }
-  .hero-copy > :nth-child(6) { animation-delay: .5s; }
-  .hero-copy > :nth-child(7) { animation-delay: .42s; }
   .hero .hero-copy h1 { animation: rise 1s var(--ease) .08s both, foil-pass 2.6s var(--ease) .2s both; }
   .workflow-art { animation: rise 1.1s var(--ease) .3s both; }
   .capability-rail { animation: fade-in 1.2s ease .7s both; }
@@ -1087,10 +1060,8 @@ textarea { min-height: 148px; resize: vertical; }
   .rose-window { top: auto; right: 50%; bottom: -120px; width: 900px; height: 900px; margin: 0 -450px 0 0; }
   .section-head { margin-bottom: 34px; }
   .services { grid-template-columns: 1fr; gap: 14px; }
-  .card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; padding: 26px 22px 28px; }
-  .service-index { grid-row: 1 / span 3; margin: -4px 0 0; font-size: 3.4rem; }
-  .card .eyebrow, .card h3, .card > p:last-child { grid-column: 2; }
-  .card h3 { margin: 8px 0 10px; font-size: 1.5rem; }
+  .card { padding: 26px 22px 28px; }
+  .card h3 { margin-bottom: 10px; font-size: 1.5rem; }
   .process-layout, .faq-grid { grid-template-columns: 1fr; gap: 36px; }
   .process-layout .section-head, .faq-grid .section-head { position: static; }
   .contact-panel { grid-template-columns: 1fr; gap: 34px; }
@@ -1121,8 +1092,7 @@ textarea { min-height: 148px; resize: vertical; }
   .capability-rail a + a { border-top: 1px solid var(--line); border-left: 0; }
   .section::before { width: calc(100% - 40px); }
   .section.wrap::before { width: 100%; }
-  .card { column-gap: 18px; padding: 24px 18px 26px; }
-  .service-index { font-size: 2.9rem; }
+  .card { padding: 24px 18px 26px; }
   .process-list li { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; padding-bottom: 36px; }
   .process-list li > span { width: 44px; height: 44px; }
   .process-list::before { left: 21.5px; }
@@ -1174,7 +1144,7 @@ a, button, summary, select, label { touch-action: manipulation; }
   /* Type: nothing below 12px. */
   .eyebrow { gap: 12px; font-size: .75rem; letter-spacing: .16em; }
   .eyebrow::before { width: 20px; }
-  .card .eyebrow, .footer-links .eyebrow { font-size: .75rem; }
+  .footer-links .eyebrow { font-size: .75rem; }
   .page-updated { font-size: .75rem; letter-spacing: .12em; }
   .art-kicker { font-size: .75rem; letter-spacing: .14em; }
   .workflow-label { font-size: .75rem; letter-spacing: .1em; }
@@ -1196,7 +1166,6 @@ a, button, summary, select, label { touch-action: manipulation; }
   .hero-grid { gap: 44px; padding-block: 28px 40px; }
   .hero h1 { margin-top: 20px; }
   .hero-definition { margin-top: 28px; }
-  .hero-promise { margin-top: 20px; font-size: 1.5rem; }
   .actions { margin-top: 26px; }
   .page-updated { margin-top: 20px; }
   .workflow-art { --arch: 150px; padding-top: 100px; }
@@ -1221,7 +1190,6 @@ a, button, summary, select, label { touch-action: manipulation; }
   /* Entrance: everything on screen within about half a second. */
   .hero-copy > * { animation-duration: .7s; }
   .hero-copy > :nth-child(n+3) { animation-delay: .14s; }
-  .hero-copy > :nth-child(n+6) { animation-delay: .22s; }
   .workflow-art { animation-duration: .8s; animation-delay: .2s; }
   .capability-rail { animation-delay: .3s; }
   .arriving { animation-duration: .6s; }
@@ -1287,7 +1255,6 @@ a, button, summary, select, label { touch-action: manipulation; }
 @media (forced-colors: active) {
   .hero-atmosphere, .arch-frame, body::after { display: none; }
   .hero h1, .gold, .wordmark strong { -webkit-text-fill-color: currentColor; background: none; }
-  .service-index { color: CanvasText; -webkit-text-stroke: 0; }
   .workflow-art, .button, .workflow-stages button[aria-pressed="true"], .workflow-card.is-current { outline: 1px solid CanvasText; }
   .workflow-card.is-current { outline-width: 2px; outline-color: Highlight; }
 }
