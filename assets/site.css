@@ -891,18 +891,6 @@ p {
   padding-left: clamp(20px, 3.2vw, 40px);
 }
 
-.plate-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-  color: var(--gold);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
 .plate-stage {
   aspect-ratio: 16 / 10;
   background: #000000;
@@ -1129,6 +1117,10 @@ p {
 }
 
 /* ── MOBILE APPS: Alternating Open Editorial Spreads ────────────────────── */
+#add-me {
+  border-top: 3px solid var(--rule-strong);
+}
+
 .app-spread {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(280px, 410px);
