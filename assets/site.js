@@ -165,7 +165,7 @@
 
   if (revealItems.length && !reduceMotion.matches && "IntersectionObserver" in window) {
     try {
-      document.querySelectorAll(".ledger-grid, .plates-grid, .directory-list, .product-grid").forEach((group) => {
+      document.querySelectorAll(".ledger-grid, .plates-grid, .product-grid").forEach((group) => {
         group.querySelectorAll(".reveal").forEach((item, index) => {
           item.style.setProperty("--reveal-delay", `${Math.min(index * 80, 240)}ms`);
         });
