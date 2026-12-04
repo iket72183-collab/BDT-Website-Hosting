@@ -1109,8 +1109,7 @@ p {
 }
 
 .flagship-body h3,
-.product-entry h3,
-.hottest8-wordmark {
+.product-entry h3 {
   font-size: clamp(1.75rem, 2.6vw, 2.35rem);
 }
 
@@ -1176,8 +1175,8 @@ p {
 }
 
 .hottest8-banner {
+  container-type: inline-size;
   flex-direction: column;
-  gap: 4px;
   background: #151110;
   text-align: center;
 }
@@ -1185,6 +1184,7 @@ p {
 .hottest8-wordmark {
   color: #f5e2b3;
   font-family: "UnifrakturMaguntia", Georgia, serif;
+  font-size: 25cqw;
   font-weight: 700;
   line-height: 1;
 }
@@ -1194,7 +1194,10 @@ p {
 }
 
 .hottest8-tagline {
+  margin-top: 1cqw;
   color: var(--ink);
+  font-size: 7cqw;
+  line-height: 1.1;
 }
 
 .product-entry h3 {
