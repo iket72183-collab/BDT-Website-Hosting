@@ -1116,20 +1116,25 @@ p {
   margin-top: auto;
 }
 
-/* ── MOBILE APPS: Alternating Open Editorial Spreads ────────────────────── */
+/* ── Mobile app showcases ───────────────────────────────────────────────── */
 #add-me {
   border-top: 3px solid var(--rule-strong);
 }
 
 .app-spread {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 410px);
-  gap: clamp(36px, 6vw, 88px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 36px);
+  max-width: 43rem;
 }
 
-.app-spread-reversed {
-  grid-template-columns: minmax(280px, 410px) minmax(0, 1.08fr);
+.app-spread > .action-row {
+  justify-content: center;
+}
+
+.app-copy {
+  width: min(100%, 52ch);
+  justify-self: center;
 }
 
 .app-copy h1,
@@ -1167,6 +1172,10 @@ p {
   margin: 26px 0 34px;
   max-width: 490px;
   border-top: 1px solid var(--rule-subtle);
+}
+
+.spec-list:last-child {
+  margin-bottom: 0;
 }
 
 .spec-list li {
@@ -1244,9 +1253,16 @@ p {
 }
 
 .poster-frame {
-  max-width: 400px;
+  width: min(100%, 400px);
   margin-inline: auto;
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* Show the artwork through its tagline, above the baked-in store badges. */
+.poster-frame img {
+  aspect-ratio: 13 / 20;
+  object-fit: cover;
+  object-position: center top;
 }
 
 /* ── CONTACT & SUPPORT: Open Hairline Split (Zero Box-in-a-Box) ─────────── */
@@ -1716,8 +1732,6 @@ p {
   .ledger-grid,
   .flagship-product,
   .product-grid,
-  .app-spread,
-  .app-spread-reversed,
   .contact-spread,
   .support-layout {
     grid-template-columns: 1fr;
@@ -1739,10 +1753,6 @@ p {
   .product-entry:not(:last-child),
   .ledger-col:not(:last-child) {
     border-bottom: 1px solid var(--rule);
-  }
-
-  .app-spread-reversed .app-copy {
-    order: -1;
   }
 
   .contact-form {
