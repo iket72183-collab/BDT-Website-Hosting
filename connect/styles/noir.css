@@ -591,34 +591,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .workflow-stages button:hover, .workflow-play:hover { background: rgba(217, 183, 126, .1); color: var(--gold-hi); }
 .art-caption { margin-top: 14px; color: var(--dim); font-size: .75rem; letter-spacing: .03em; text-align: center; }
 
-.capability-rail {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-}
-.capability-rail a {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 72px;
-  padding: 0 26px;
-  color: #ddd2cb;
-  font-size: .75rem;
-  font-weight: 500;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  transition: color .25s, background .25s;
-}
-.capability-rail a:first-child { padding-left: 0; }
-.capability-rail a:last-child { padding-right: 0; }
-.capability-rail a + a { border-left: 1px solid var(--line); }
-.rail-number { color: var(--gold); font: 500 1rem/1 var(--serif); letter-spacing: 0; }
-.rail-arrow { display: inline-flex; margin-left: auto; color: var(--gold); transition: transform .3s var(--ease); }
-.rail-arrow .icon { width: 16px; height: 16px; }
-.capability-rail a:hover { color: var(--gold-hi); }
-.capability-rail a:hover .rail-arrow { transform: translate(3px, -3px); }
-
 /* ---------- Sections ---------- */
 .section {
   position: relative;
@@ -981,7 +953,6 @@ textarea { min-height: 148px; resize: vertical; }
   .hero-copy > :nth-child(4) { animation-delay: .28s; }
   .hero .hero-copy h1 { animation: rise 1s var(--ease) .08s both, foil-pass 2.6s var(--ease) .2s both; }
   .workflow-art { animation: rise 1.1s var(--ease) .3s both; }
-  .capability-rail { animation: fade-in 1.2s ease .7s both; }
   .rose-window { transform-origin: center; animation: fade-in 2.4s ease both, wheel 320s linear infinite; }
   .arch-bulbs { animation: chase 2.8s linear infinite; }
 
@@ -1005,7 +976,6 @@ textarea { min-height: 148px; resize: vertical; }
   .workflow-art { padding-inline: 20px; }
   .workflow-stages button { padding-inline: 8px; }
   .card { padding: 28px 24px 30px; }
-  .capability-rail a { padding-inline: 18px; letter-spacing: .12em; }
 }
 @media (max-width: 900px) {
   html { scroll-padding-top: 88px; }
@@ -1087,9 +1057,6 @@ textarea { min-height: 148px; resize: vertical; }
   .workflow-stages button { padding-inline: 9px; }
   .workflow-stages button span { display: none; }
   .workflow-play { min-width: 72px; padding-inline: 10px; }
-  .capability-rail { grid-template-columns: 1fr; }
-  .capability-rail a, .capability-rail a:first-child, .capability-rail a:last-child { min-height: 58px; padding: 0; }
-  .capability-rail a + a { border-top: 1px solid var(--line); border-left: 0; }
   .section::before { width: calc(100% - 40px); }
   .section.wrap::before { width: 100%; }
   .card { padding: 24px 18px 26px; }
@@ -1153,7 +1120,6 @@ a, button, summary, select, label { touch-action: manipulation; }
   .draft-pair span { font-size: .75rem; }
   .workflow-stages button, .workflow-play { font-size: .8125rem; }
   .art-caption { font-size: .8125rem; }
-  .capability-rail a { font-size: .8125rem; letter-spacing: .12em; }
   label, .optional-fields summary { font-size: .75rem; letter-spacing: .12em; }
   label small, .optional-fields summary small { font-size: .75rem; letter-spacing: .06em; }
   .form-note, .contact-note { font-size: .875rem; }
@@ -1191,7 +1157,6 @@ a, button, summary, select, label { touch-action: manipulation; }
   .hero-copy > * { animation-duration: .7s; }
   .hero-copy > :nth-child(n+3) { animation-delay: .14s; }
   .workflow-art { animation-duration: .8s; animation-delay: .2s; }
-  .capability-rail { animation-delay: .3s; }
   .arriving { animation-duration: .6s; }
   .services .card:nth-child(n), .process-list > li:nth-child(n), .faq-list details:nth-child(n) { animation-delay: 0s; }
 }
@@ -1201,7 +1166,6 @@ a, button, summary, select, label { touch-action: manipulation; }
   .art-kicker { font-size: .75rem; letter-spacing: .08em; }
   .workflow-art { --arch: 156px; padding-top: 108px; }
   .workflow-stages button, .workflow-play { font-size: .75rem; }
-  .capability-rail a { letter-spacing: .08em; }
 }
 @media (max-width: 340px) {
   .footer-grid { grid-template-columns: 1fr; }
@@ -1217,8 +1181,7 @@ a, button, summary, select, label { touch-action: manipulation; }
   .button:active { transform: scale(.985); box-shadow: inset 0 0 0 1px rgba(251, 240, 212, .8), 0 8px 26px -12px rgba(217, 183, 126, .7); }
   .card:active { border-color: var(--line-strong); }
   .card:active::before { transform: scaleX(1); }
-  .capability-rail a:active, .footer-links a:active, .nav-links > a:active { color: var(--gold-hi); }
-  .capability-rail a:active .rail-arrow { transform: translate(3px, -3px); }
+  .footer-links a:active, .nav-links > a:active { color: var(--gold-hi); }
   .faq-list summary:active { color: var(--gold-hi); }
   summary:active .disclosure-icon { border-color: var(--line-strong); background: rgba(217, 183, 126, .1); }
   .workflow-stages button:active, .workflow-play:active { background: rgba(217, 183, 126, .12); color: var(--gold-hi); }
