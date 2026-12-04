@@ -1204,6 +1204,32 @@ p {
   gap: 12px 14px;
 }
 
+.store-button {
+  width: 14rem;
+  max-width: 100%;
+  justify-content: space-between;
+  padding: 12px 20px;
+}
+
+.store-button img {
+  width: auto;
+  height: 44px;
+}
+
+.store-button span {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.store-google-play {
+  --foil: linear-gradient(110deg, #674822, #85612f 55%, #704c25);
+  color: #fff5de;
+}
+
+.store-app-store {
+  --foil: linear-gradient(110deg, #ddc599, #f8edd5 55%, #e2c89f);
+}
+
 .inline-support-link {
   margin-left: 6px;
 }
