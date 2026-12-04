@@ -1108,8 +1108,13 @@ p {
   transform: scale(1.02);
 }
 
-.flagship-body h3 {
+.flagship-body h3,
+.product-entry h3,
+.hottest8-wordmark {
   font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+}
+
+.flagship-body h3 {
   margin-bottom: 14px;
 }
 
@@ -1171,15 +1176,17 @@ p {
 }
 
 .hottest8-banner {
-  container-type: inline-size;
   flex-direction: column;
+  gap: 4px;
   background: #151110;
   text-align: center;
 }
 
 .hottest8-wordmark {
   color: #f5e2b3;
-  font: 700 25cqw/1 "UnifrakturMaguntia", Georgia, serif;
+  font-family: "UnifrakturMaguntia", Georgia, serif;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .hottest8-wordmark span {
@@ -1187,9 +1194,7 @@ p {
 }
 
 .hottest8-tagline {
-  margin-top: 1cqw;
   color: var(--ink);
-  font: 700 7cqw/1.1 var(--serif);
 }
 
 .product-entry h3 {
@@ -1198,7 +1203,6 @@ p {
 
 .product-entry p:not(.eyebrow) {
   margin-bottom: 22px;
-  font-size: 0.98rem;
   max-width: 50ch;
 }
 
