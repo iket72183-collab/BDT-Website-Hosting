@@ -20,6 +20,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "UnifrakturMaguntia";
+  src: url("./fonts/unifrakturmaguntia-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --bg: #060507;
   --bg-alt: #0b090d;
@@ -1161,6 +1168,28 @@ p {
 .product-entry .product-media-contain img {
   object-fit: contain;
   padding: 18px 28px;
+}
+
+.hottest8-banner {
+  container-type: inline-size;
+  flex-direction: column;
+  background: #151110;
+  text-align: center;
+}
+
+.hottest8-wordmark {
+  color: #f5e2b3;
+  font: 700 25cqw/1 "UnifrakturMaguntia", Georgia, serif;
+}
+
+.hottest8-wordmark span {
+  color: #d8bc7d;
+}
+
+.hottest8-tagline {
+  margin-top: 1cqw;
+  color: var(--ink);
+  font: 700 7cqw/1.1 var(--serif);
 }
 
 .product-entry h3 {
