@@ -1252,9 +1252,13 @@ p {
   margin-left: 6px;
 }
 
+.app-flyer,
 .poster-frame {
   width: min(100%, 400px);
   margin-inline: auto;
+}
+
+.poster-frame {
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
 }
 
