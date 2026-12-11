@@ -145,7 +145,8 @@
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) setActiveNav(`#${visible.target.id}`);
       },
-      { rootMargin: "-22% 0px -58% 0px", threshold: [0.1, 0.35] }
+      // A tall section may never fit 10% of its height in the active strip.
+      { rootMargin: "-22% 0px -58% 0px" }
     );
     navSections.forEach((section) => navObserver.observe(section));
   }

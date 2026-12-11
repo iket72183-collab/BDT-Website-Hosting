@@ -47,6 +47,8 @@
   --max: 1180px;
   --gutter: clamp(20px, 4vw, 40px);
   --header-h: 72px;
+  --header-offset: calc(var(--header-h) + 1px);
+  --footer-min-h: 190px;
   color-scheme: dark;
 }
 
@@ -59,7 +61,8 @@
 html {
   background: var(--bg);
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 20px);
+  /* Account for the sticky navigation and its bottom border once for every anchor. */
+  scroll-padding-top: var(--header-offset);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -656,7 +659,6 @@ p {
   position: relative;
   padding: clamp(68px, 8vw, 118px) 0;
   border-top: 1px solid var(--rule);
-  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 .band-alt {
@@ -1270,6 +1272,11 @@ p {
 }
 
 /* ── CONTACT & SUPPORT: Open Hairline Split (Zero Box-in-a-Box) ─────────── */
+/* Leave enough scroll room for the final menu destination on tall screens. */
+#contact {
+  min-height: calc(100dvh - var(--header-offset) - var(--footer-min-h));
+}
+
 .contact-spread,
 .support-layout {
   display: grid;
@@ -1556,6 +1563,7 @@ p {
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 .site-footer {
+  min-height: var(--footer-min-h);
   border-top: 1px solid var(--rule);
   background: #040305;
   padding: 44px 0 calc(36px + env(safe-area-inset-bottom, 0px));
@@ -1629,6 +1637,11 @@ p {
 @media (max-width: 960px) {
   :root {
     --header-h: 64px;
+  }
+
+  /* Keep the first card or heading close to the menu when a section opens. */
+  section.band[id] {
+    padding-top: 24px;
   }
 
   .menu-toggle {
