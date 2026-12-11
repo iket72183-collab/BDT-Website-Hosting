@@ -49,6 +49,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button, summary { cursor: pointer; }
+.menu-toggle, .faq-list summary { -webkit-tap-highlight-color: transparent; }
 img, svg { max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 {
@@ -855,6 +856,10 @@ textarea { min-height: 140px; resize: vertical; }
   /* Only elements below the fold get pre-arrive. The observer retires on entry. */
   .card.pre-arrive { opacity: 0; transform: translateY(14px); }
   .card.arriving { transition: opacity .42s ease-out, transform .48s var(--ease), border-color .25s; }
+  @media (max-width: 900px) {
+    .card.pre-arrive { transform: translateY(22px); }
+    .card.arriving { transition: opacity .9s ease-in-out, transform 1s var(--ease), border-color .25s; }
+  }
   .nav-links.is-open { animation: arrive .32s var(--ease); }
   .button:hover .icon, .nav-contact:hover .icon, .footer-links a:hover .icon { transform: translate(2px, -2px); }
 }
