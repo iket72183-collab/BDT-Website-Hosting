@@ -221,7 +221,7 @@ p { color: var(--muted); text-wrap: pretty; }
 .menu-toggle[aria-expanded="true"] .menu-upper { d: path("M5 5 19 19"); }
 .menu-toggle[aria-expanded="true"] .menu-lower { d: path("M5 19 19 5"); }
 
-/* The light loop dissolves into the same ground as the type. */
+/* The artwork sits behind a separate contrast layer and the hero copy. */
 .hero-stage {
   position: relative;
   isolation: isolate;
@@ -230,22 +230,24 @@ p { color: var(--muted); text-wrap: pretty; }
   overflow: hidden;
   min-height: min(49vw, 740px);
   padding-block: clamp(60px, 6.5vw, 100px);
-  background:
-    radial-gradient(ellipse 48% 72% at 69% 55%, #280e22, transparent 92%),
-    radial-gradient(ellipse 38% 68% at 9% 100%, #190d18, transparent);
 }
 .light-loop {
   position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 73.5%;
-  transform: translate(-50%, -50%);
-  width: min(63vw, 945px);
-  height: auto;
-  mix-blend-mode: screen;
-  mask-image: linear-gradient(90deg, transparent 2%, #000 19%, #000 92%, transparent 99%), linear-gradient(transparent, #000 6%, #000 94%, transparent);
-  mask-composite: intersect;
-  clip-path: inset(0 1%);
+  z-index: -3;
+  top: 0;
+  left: 8%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(92deg, var(--ink) 11%, rgb(22 8 22 / 86%) 28%, rgb(13 6 14 / 79%) 43%, transparent 64%);
+  pointer-events: none;
 }
 .hero-copy { width: 41%; }
 .hero h1 {
@@ -368,8 +370,8 @@ p { color: var(--muted); text-wrap: pretty; }
   background: linear-gradient(140deg, #1a121c, #0e0c10 76%);
   transition: border-color .25s;
 }
-.service-icon { display: block; width: 48px; height: 48px; color: var(--gold); }
-.card h3 { margin: 38px 0 16px; }
+.service-icon { display: block; width: 112px; height: auto; }
+.card h3 { margin: 24px 0 16px; }
 .card p, .process-list p { font-size: 1rem; line-height: 1.7; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* Reuse the existing pointer coordinates, moving just the soft highlight. */
@@ -577,12 +579,8 @@ textarea { min-height: 140px; resize: vertical; }
 .legal p strong { color: var(--text); font-weight: 600; }
 .legal .button { margin-top: 14px; }
 
-@media (min-width: 1500px) {
-  .light-loop { left: calc(50% + 365px); }
-}
 @media (max-width: 1100px) {
   :root { --gutter: max(4.5vw, env(safe-area-inset-left), env(safe-area-inset-right)); }
-  .light-loop { left: 76%; width: 60vw; }
   .hero-copy { width: 46%; }
   .hero-definition { max-width: 22em; }
   .workflow-grid { grid-template-columns: 26% minmax(0, 1fr); }
@@ -626,9 +624,9 @@ textarea { min-height: 140px; resize: vertical; }
   .process-layout, .faq-grid, .contact-panel { grid-template-columns: 1fr; gap: 36px; }
   .section-head h2 + p, .contact-panel h2 + p { max-width: none; margin-top: 16px; }
   .services { grid-template-columns: 1fr; }
-  .card { display: grid; grid-template-columns: 48px 1fr; gap: 12px 24px; padding: 28px; }
+  .card { display: grid; grid-template-columns: 96px 1fr; gap: 12px 24px; padding: 28px; }
   .card h3 { margin: 0; }
-  .service-icon { grid-row: span 2; }
+  .service-icon { grid-row: span 2; align-self: center; width: 96px; }
   .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1.6fr 1fr 1fr; gap: 24px; }
 }
@@ -643,8 +641,16 @@ textarea { min-height: 140px; resize: vertical; }
   .wordmark span { padding-left: 10px; letter-spacing: .18em; }
   .menu-toggle { font-size: .875rem; gap: 10px; }
   .hero-stage {
-    padding-block: 48px 26px;
-    background: radial-gradient(ellipse 74% 52% at 50% 72%, #260f21, transparent);
+    --loop-below-cta: clamp(142px, 43vw, 290px);
+    padding-block: 48px var(--loop-below-cta);
+  }
+  .hero-stage::after {
+    /* Tie the fade to the button so it follows the copy as lines wrap. */
+    background: linear-gradient(
+      var(--ink), rgb(27 10 27 / 80%) 30%,
+      rgb(14 6 17 / 80%) calc(100% - var(--loop-below-cta) - 88px),
+      transparent calc(100% - var(--loop-below-cta))
+    );
   }
   .hero-copy { width: auto; text-align: center; }
   .hero-copy .eyebrow { justify-content: center; }
@@ -654,13 +660,12 @@ textarea { min-height: 140px; resize: vertical; }
   .hero-definition { margin: 18px auto 0; max-width: 25em; font-size: 1.0625rem; }
   .actions { margin-top: 28px; }
   .light-loop {
-    position: static;
-    order: 1;
-    width: 100%;
-    margin: 26px auto 0;
-    transform: none;
-    clip-path: none;
-    mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+    left: -23%;
+    width: 146%;
+    max-width: none;
+    object-fit: contain;
+    background: #000;
+    object-position: center bottom;
   }
   .workflow-grid { max-width: 530px; padding-block: 42px; }
   .art-title { font-size: clamp(2rem, 6.8vw, 2.5rem); margin-top: 10px; text-wrap: balance; }
@@ -685,8 +690,7 @@ textarea { min-height: 140px; resize: vertical; }
   h1, h2 { font-size: clamp(2.125rem, 9.4vw, 2.65rem); }
   .card { display: block; padding: 26px; }
   #services-title { font-size: clamp(1.875rem, 8.6vw, 2.625rem); }
-  .service-icon { width: 40px; height: 40px; }
-  .card h3 { margin: 24px 0 12px; }
+  .card h3 { margin: 18px 0 12px; }
   .process-list li { grid-template-columns: 44px 1fr; gap: 14px; }
   .process-list li > span { font-size: 1.875rem; }
   .process-list li + li { margin-top: 24px; padding-top: 24px; }
