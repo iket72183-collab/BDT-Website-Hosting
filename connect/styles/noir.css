@@ -29,6 +29,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --gutter: max(6vw, env(safe-area-inset-left), env(safe-area-inset-right));
   --space: clamp(76px, 8vw, 120px);
+  --nav-height: 82px;
   color-scheme: dark;
 }
 
@@ -162,7 +163,7 @@ p { color: var(--muted); text-wrap: pretty; }
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 82px;
+  min-height: var(--nav-height);
 }
 .wordmark {
   display: inline-flex;
@@ -222,7 +223,7 @@ p { color: var(--muted); text-wrap: pretty; }
 .menu-toggle[aria-expanded="true"] .menu-upper { d: path("M5 5 19 19"); }
 .menu-toggle[aria-expanded="true"] .menu-lower { d: path("M5 19 19 5"); }
 
-/* The heading and CTA stay in document flow above the moving artwork. */
+/* Let the loop scroll behind the headline for the first part of the swipe. */
 .hero {
   --velvet: #300d27;
   background: var(--velvet);
@@ -230,13 +231,19 @@ p { color: var(--muted); text-wrap: pretty; }
   timeline-scope: --overture;
 }
 .hero-stage {
-  --loop-below-cta: clamp(148px, 43vw, 280px);
+  --intro-space: clamp(48px, 8svh, 84px);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  padding-block: clamp(42px, 6svh, 68px) var(--loop-below-cta);
+  overflow: clip;
+  padding-block: var(--intro-space) clamp(120px, 37vw, 230px);
   background: linear-gradient(160deg, var(--ink), #200919 55%, var(--velvet) 90%);
   view-timeline: --overture block;
+}
+/* Leave a short stretch of space inside the sticky element's containing block. */
+.hero-stage > .wrap::after {
+  content: '';
+  display: block;
+  height: clamp(80px, 27vw, 144px);
 }
 .light-loop {
   position: absolute;
@@ -255,18 +262,28 @@ p { color: var(--muted); text-wrap: pretty; }
   position: absolute;
   z-index: -2;
   inset: 0;
-  background: linear-gradient(
-    var(--ink), rgb(42 10 36 / 74%) 40%,
-    rgb(15 5 16 / 83%) calc(100% - var(--loop-below-cta) - 84px),
-    transparent calc(100% - var(--loop-below-cta)), transparent 78%, var(--velvet)
-  );
+  background: linear-gradient(var(--ink), rgb(42 10 36 / 78%) 32%, transparent 69%, transparent 78%, var(--velvet));
   pointer-events: none;
 }
-.hero-copy { text-align: center; }
-.hero-copy .eyebrow { justify-content: center; letter-spacing: .11em; }
-.hero-copy .eyebrow::before { content: none; }
+.hero-copy { position: relative; isolation: isolate; text-align: center; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .hero-copy {
+    position: sticky;
+    top: calc(env(safe-area-inset-top) + var(--nav-height) + 1px + var(--intro-space));
+  }
+}
+@media (max-width: 760px) {
+  /* Keep the dark wash with the copy as the brightest strands pass underneath. */
+  .hero-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * var(--gutter)) -56px;
+    background: linear-gradient(transparent, rgb(24 5 22 / 50%) 46%, rgb(14 5 16 / 85%) calc(100% - 56px), transparent);
+    pointer-events: none;
+  }
+}
 .hero h1 {
-  margin: 24px 0 0;
   font-size: clamp(4.5rem, 20vw, 7rem);
   line-height: .96;
   letter-spacing: -.055em;
@@ -279,10 +296,23 @@ p { color: var(--muted); text-wrap: pretty; }
   color: var(--gold);
   font: italic 400 min(25vw, 9rem)/.96 var(--italic);
   letter-spacing: -.065em;
-  background: linear-gradient(115deg, #e4ad76 4%, #fff0cc 44%, #e4af70 94%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero h1 span {
+    --reflection: url('../brand/light-loop.webp');
+    background-image: linear-gradient(115deg, #cb8c55 4%, #f9d99e 44%, #c78147 94%), var(--reflection);
+    background-size: 100% 100%, 128% auto;
+    background-position: center, 44% 52%;
+    background-blend-mode: screen;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  /* Reuse the small image where the 157vw mobile or 100vw desktop loop fits in 900px. */
+  @media (max-width: 573px) and (max-resolution: 1.5dppx),
+         (min-width: 761px) and (max-width: 900px) and (max-resolution: 1dppx) {
+    .hero h1 span { --reflection: url('../brand/light-loop-small.webp'); }
+  }
 }
 .hero-definition {
   max-width: 24.5em;
@@ -293,30 +323,12 @@ p { color: var(--muted); text-wrap: pretty; }
   letter-spacing: -.012em;
   text-wrap: balance;
 }
-.actions { margin-top: 28px; }
-.actions .button {
-  padding: 7px 7px 7px 24px;
-  gap: 20px;
-  box-shadow: 0 6px 28px #0e020a99, inset 0 0 0 1px #ffefcf8c;
-}
-.actions .button span {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: var(--gold-hi);
-  background: #270e21;
-  transition: background-color .25s;
-}
-.actions .button:hover span { background: #501c39; }
 @media (min-width: 761px) {
   .hero-stage {
-    display: grid;
-    align-items: center;
-    min-height: min(55vw, 820px);
-    padding-block: clamp(60px, 6vw, 100px) clamp(96px, 10vw, 165px);
+    --intro-space: min(11vw, 172px);
+    padding-bottom: min(9vw, 138px);
   }
+  .hero-stage > .wrap::after { height: min(10vw, 150px); }
   .light-loop { left: 6%; width: 100%; object-fit: cover; object-position: center 4%; }
   .hero-stage::after {
     background:
@@ -324,12 +336,9 @@ p { color: var(--muted); text-wrap: pretty; }
       linear-gradient(94deg, var(--ink) 10%, rgb(29 8 25 / 86%) 26%, rgb(13 6 14 / 80%) 44%, transparent 66%);
   }
   .hero-copy { width: 46%; text-align: left; }
-  .hero-copy .eyebrow { justify-content: start; }
-  .hero-copy .eyebrow::before { content: ''; }
   .hero h1 { font-size: clamp(4.75rem, 9.2vw, 8.625rem); margin-left: -.045em; }
   .hero h1 span { font-size: 1.09em; margin-left: -.09em; }
   .hero-definition { margin: 22px 0 0; text-wrap: pretty; }
-  .actions { margin-top: 34px; }
 }
 
 /* A brass fan spans the join between the loop and the workflow. */
@@ -374,7 +383,6 @@ p { color: var(--muted); text-wrap: pretty; }
   font: 500 clamp(2.4rem, 10vw, 4rem)/1.09 var(--serif);
   letter-spacing: -.04em;
 }
-.art-caption { color: var(--dim); font-size: .8125rem; line-height: 1.6; text-align: center; }
 .workflow-cards {
   display: grid;
   gap: 30px;
@@ -537,7 +545,7 @@ p { color: var(--muted); text-wrap: pretty; }
 
 /* Process and questions */
 #how, #faq { border-top: 1px solid var(--line); }
-.section-head .eyebrow, .contact-panel .eyebrow { margin-bottom: 20px; }
+.contact-panel .eyebrow { margin-bottom: 20px; }
 .section-head h2 + p, .contact-panel h2 + p { margin-top: 20px; max-width: 36ch; }
 .anchor-alias { position: absolute; top: 0; }
 #how-title .gold { display: inline-block; text-wrap: balance; }
@@ -558,7 +566,6 @@ p { color: var(--muted); text-wrap: pretty; }
 @media (min-width: 901px) {
   .process-layout { gap: 56px; }
   .process-layout .section-head { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; }
-  .process-layout .section-head .eyebrow { grid-column: 1 / -1; }
   .process-layout h2 + p { margin: 0 0 6px; justify-self: end; max-width: 29ch; }
   .process-list { grid-template-columns: repeat(3, 1fr); gap: 4vw; }
   .process-list li { display: block; }
@@ -645,11 +652,24 @@ details[open] > summary, summary:hover { color: var(--gold-hi); }
     top: 120px;
   }
 }
-.call-option { margin-top: 42px; padding-top: 36px; border-top: 1px solid var(--line); }
-.call-option .eyebrow { margin-bottom: 15px; }
+.call-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(14px, 5vw, 24px);
+  margin-top: 42px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.call-option .eyebrow { margin: 0; }
 .call-option .eyebrow::before { content: none; }
-.call-option .button { min-height: 50px; font-size: 1.0625rem; }
-.call-option .contact-note { margin-top: 12px; }
+.call-option .button {
+  min-height: 50px;
+  padding-inline: clamp(14px, 5vw, 28px);
+  font-size: clamp(1rem, 4.5vw, 1.0625rem);
+  white-space: nowrap;
+}
+.call-option .contact-note { flex-basis: 100%; }
 .inquiry-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -749,15 +769,15 @@ textarea { min-height: 140px; resize: vertical; }
   .field-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
+  :root { --nav-height: 68px; }
   html { scroll-padding-top: calc(84px + env(safe-area-inset-top)); }
   html:has(.nav-links.is-open) { overflow: hidden; }
-  .nav { min-height: 68px; }
   .menu-toggle { display: inline-flex; }
   .nav-links {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
-    max-height: calc(100dvh - 68px - env(safe-area-inset-top));
+    max-height: calc(100dvh - var(--nav-height) - env(safe-area-inset-top));
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px var(--gutter) calc(28px + env(safe-area-inset-bottom));
@@ -773,8 +793,6 @@ textarea { min-height: 140px; resize: vertical; }
   }
   .nav-links > a:not(.nav-contact, .button)::after { content: none; }
   .nav-links .nav-contact, .nav-links .button.outline { min-height: 52px; margin-top: 22px; }
-  .hero-copy .eyebrow { letter-spacing: .1em; gap: 10px; }
-  .hero-copy .eyebrow::before { content: none; }
   .hero-definition { max-width: 19em; }
   .section-head h2 + p, .contact-panel h2 + p { max-width: none; margin-top: 16px; }
   .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -808,7 +826,6 @@ textarea { min-height: 140px; resize: vertical; }
   .footer-links { font-size: .875rem; }
 }
 @media (max-width: 380px) {
-  .hero-copy .eyebrow { letter-spacing: .06em; }
   .wordmark span { letter-spacing: .12em; }
   .menu-toggle { padding-inline: 12px; }
   .button { padding-inline: 20px; gap: 16px; }
@@ -838,9 +855,21 @@ textarea { min-height: 140px; resize: vertical; }
 
 /* Static, fully visible artwork is the fallback for every enhancement. */
 @keyframes dim-loop { from { opacity: 1; } to { opacity: .08; } }
+@keyframes reflect-loop { to { background-position: center, 94% 80%; } }
 @keyframes open-fan { from { transform: rotate(calc(var(--angle) * .4)); } }
 @keyframes arrive { from { opacity: .65; transform: translateY(8px); } }
 @media (prefers-reduced-motion: no-preference) {
+  .light-loop { transition: scale 4s ease-out; }
+  @starting-style {
+    .light-loop { scale: 1.08; }
+  }
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 320px) {
+    .hero h1 span {
+      animation: reflect-loop linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 320px;
+    }
+  }
   @supports (animation-timeline: view()) and (timeline-scope: --overture) and (animation-range: exit) {
     .light-loop {
       animation: dim-loop linear both;
