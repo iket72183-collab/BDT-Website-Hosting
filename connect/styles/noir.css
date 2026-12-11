@@ -223,12 +223,41 @@ p { color: var(--muted); text-wrap: pretty; }
 .menu-toggle[aria-expanded="true"] .menu-upper { d: path("M5 5 19 19"); }
 .menu-toggle[aria-expanded="true"] .menu-lower { d: path("M5 19 19 5"); }
 
-/* Let the loop scroll behind the headline for the first part of the swipe. */
+/* One continuous backdrop for the introduction and the workflow. */
 .hero {
-  --velvet: #300d27;
-  background: var(--velvet);
+  position: relative;
+  isolation: isolate;
+  background: #230a1e;
   overflow: clip;
   timeline-scope: --overture;
+}
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.light-loop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Pin the image until the entire workflow passes. The hero clips it at the services boundary. */
+  .hero-backdrop { position: sticky; inset: 0 auto auto; height: 0; }
+  .light-loop { height: 100vh; height: 100lvh; }
+  /* In portrait, frame both curves while keeping the ribbon rising to the right. */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .light-loop {
+      width: 100vh;
+      width: 100lvh;
+      max-width: none;
+      height: 100vw;
+      transform-origin: top left;
+      transform: rotate(90deg) scaleY(-1);
+    }
+  }
 }
 .hero-stage {
   --intro-space: clamp(48px, 8svh, 84px);
@@ -236,7 +265,6 @@ p { color: var(--muted); text-wrap: pretty; }
   isolation: isolate;
   overflow: clip;
   padding-block: var(--intro-space) clamp(120px, 37vw, 230px);
-  background: linear-gradient(160deg, var(--ink), #200919 55%, var(--velvet) 90%);
   view-timeline: --overture block;
 }
 /* Leave a short stretch of space inside the sticky element's containing block. */
@@ -245,24 +273,12 @@ p { color: var(--muted); text-wrap: pretty; }
   display: block;
   height: clamp(80px, 27vw, 144px);
 }
-.light-loop {
-  position: absolute;
-  z-index: -3;
-  top: 0;
-  left: -28.5%;
-  width: 157%;
-  max-width: none;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  background: #000;
-}
 .hero-stage::after {
   content: '';
   position: absolute;
   z-index: -2;
   inset: 0;
-  background: linear-gradient(var(--ink), rgb(42 10 36 / 78%) 32%, transparent 69%, transparent 78%, var(--velvet));
+  background: linear-gradient(rgb(7 5 10 / 65%), rgb(42 10 36 / 48%) 36%, transparent 72%);
   pointer-events: none;
 }
 .hero-copy { position: relative; isolation: isolate; text-align: center; }
@@ -279,7 +295,7 @@ p { color: var(--muted); text-wrap: pretty; }
     position: absolute;
     z-index: -1;
     inset: 0 calc(-1 * var(--gutter)) -56px;
-    background: linear-gradient(transparent, rgb(24 5 22 / 50%) 46%, rgb(14 5 16 / 85%) calc(100% - 56px), transparent);
+    background: linear-gradient(transparent, rgb(24 5 22 / 64%) 42%, rgb(14 5 16 / 82%) 62%, rgb(14 5 16 / 78%) calc(100% - 56px), transparent);
     pointer-events: none;
   }
 }
@@ -299,19 +315,13 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .hero h1 span {
-    --reflection: url('../brand/light-loop.webp');
-    background-image: linear-gradient(115deg, #cb8c55 4%, #f9d99e 44%, #c78147 94%), var(--reflection);
+    background-image: linear-gradient(115deg, #cb8c55 4%, #f9d99e 44%, #c78147 94%), url('../brand/light-loop.webp');
     background-size: 100% 100%, 128% auto;
     background-position: center, 44% 52%;
     background-blend-mode: screen;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-  }
-  /* Reuse the small image where the 157vw mobile or 100vw desktop loop fits in 900px. */
-  @media (max-width: 573px) and (max-resolution: 1.5dppx),
-         (min-width: 761px) and (max-width: 900px) and (max-resolution: 1dppx) {
-    .hero h1 span { --reflection: url('../brand/light-loop-small.webp'); }
   }
 }
 .hero-definition {
@@ -329,11 +339,10 @@ p { color: var(--muted); text-wrap: pretty; }
     padding-bottom: min(9vw, 138px);
   }
   .hero-stage > .wrap::after { height: min(10vw, 150px); }
-  .light-loop { left: 6%; width: 100%; object-fit: cover; object-position: center 4%; }
+  .light-loop { width: 114%; max-width: none; margin-left: -7%; object-position: center 24%; }
   .hero-stage::after {
-    background:
-      linear-gradient(transparent 65%, var(--velvet)),
-      linear-gradient(94deg, var(--ink) 10%, rgb(29 8 25 / 86%) 26%, rgb(13 6 14 / 80%) 44%, transparent 66%);
+    background: linear-gradient(94deg, rgb(10 6 11 / 68%), rgb(29 8 25 / 80%) 24%, rgb(13 6 14 / 80%) 44%, transparent 66%);
+    mask-image: linear-gradient(black 88%, transparent);
   }
   .hero-copy { width: 46%; text-align: left; }
   .hero h1 { font-size: clamp(4.75rem, 9.2vw, 8.625rem); margin-left: -.045em; }
@@ -341,17 +350,23 @@ p { color: var(--muted); text-wrap: pretty; }
   .hero-definition { margin: 22px 0 0; text-wrap: pretty; }
 }
 
-/* A brass fan spans the join between the loop and the workflow. */
+/* The fan and headings share a soft shade, fading to solid ink below the cards. */
 .workflow-art {
   --step-gap: clamp(20px, 2.7vw, 44px);
   position: relative;
   isolation: isolate;
   padding-bottom: clamp(40px, 5vw, 76px);
-  background:
-    linear-gradient(var(--velvet), transparent 22%, transparent 59%, var(--ink)),
-    radial-gradient(ellipse 44% 58% at 10% 45%, #bd5d6559, transparent),
-    radial-gradient(ellipse 46% 52% at 91% 64%, #bd437e5c, transparent),
-    linear-gradient(110deg, #260c20, #481631 21%, #1b091b 42%, #46132f 74%, #180c19);
+}
+.workflow-art::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -106px 0 0;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent, rgb(31 7 26 / 62%) 14%, rgb(30 7 25 / 74%) 30% 43%,
+    rgb(42 10 33 / 44%) 61%, var(--ink) 98%
+  );
 }
 .showroom {
   position: relative;
@@ -854,7 +869,6 @@ textarea { min-height: 140px; resize: vertical; }
 }
 
 /* Static, fully visible artwork is the fallback for every enhancement. */
-@keyframes dim-loop { from { opacity: 1; } to { opacity: .08; } }
 @keyframes reflect-loop { to { background-position: center, 94% 80%; } }
 @keyframes open-fan { from { transform: rotate(calc(var(--angle) * .4)); } }
 @keyframes arrive { from { opacity: .65; transform: translateY(8px); } }
@@ -871,11 +885,6 @@ textarea { min-height: 140px; resize: vertical; }
     }
   }
   @supports (animation-timeline: view()) and (timeline-scope: --overture) and (animation-range: exit) {
-    .light-loop {
-      animation: dim-loop linear both;
-      animation-timeline: --overture;
-      animation-range: exit 8% exit 83%;
-    }
     .showroom use {
       animation: open-fan ease-in-out both;
       animation-timeline: --overture;
