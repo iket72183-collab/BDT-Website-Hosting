@@ -283,6 +283,8 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .hero-copy { position: relative; isolation: isolate; text-align: center; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  /* Keep the headline over the loop for a little more of the scroll. */
+  .hero-stage > .wrap::after { margin-top: clamp(32px, 5svh, 56px); }
   .hero-copy {
     position: sticky;
     top: calc(env(safe-area-inset-top) + var(--nav-height) + 1px + var(--intro-space));
@@ -888,7 +890,7 @@ textarea { min-height: 140px; resize: vertical; }
     .showroom use {
       animation: open-fan ease-in-out both;
       animation-timeline: --overture;
-      animation-range: exit 0% exit 54%;
+      animation-range: exit 5% exit 59%;
     }
   }
   /* Only elements below the fold get pre-arrive. The observer retires on entry. */
