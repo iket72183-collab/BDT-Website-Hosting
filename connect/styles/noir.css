@@ -218,30 +218,6 @@ p { color: var(--muted); text-wrap: pretty; }
   font-weight: 500;
 }
 .nav-links .icon { width: 17px; height: 17px; }
-.motion-toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  margin-left: auto;
-  width: 44px;
-  height: 44px;
-  padding: 6px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--gold);
-  background: transparent;
-}
-.motion-toggle:hover { color: var(--gold-hi); }
-.motion-toggle:not(.paused) .play, .motion-toggle.paused .pause { display: none; }
-@media (max-width: 900px) {
-  .motion-toggle { margin-right: -12px; }
-}
-@media (max-width: 380px) {
-  .nav:has(.motion-toggle) { gap: 8px; }
-  .motion-toggle { margin-right: -4px; }
-  .nav:has(.motion-toggle) .wordmark { gap: 7px; }
-  .nav:has(.motion-toggle) .wordmark span { padding-left: 8px; }
-}
 .menu-toggle { display: none; padding-inline: 16px; }
 .menu-toggle path { transition: d .25s var(--ease); }
 .menu-toggle[aria-expanded="true"] .menu-upper { d: path("M5 5 19 19"); }
@@ -294,7 +270,7 @@ p { color: var(--muted); text-wrap: pretty; }
 .hero-stage > .wrap::after {
   content: '';
   display: block;
-  height: clamp(80px, 27vw, 144px);
+  height: clamp(124px, 41vw, 204px);
 }
 .hero-stage::after {
   content: '';
@@ -366,7 +342,7 @@ p { color: var(--muted); text-wrap: pretty; }
     --intro-space: min(11vw, 172px);
     padding-bottom: min(9vw, 138px);
   }
-  .hero-stage > .wrap::after { height: min(10vw, 150px); }
+  .hero-stage > .wrap::after { height: min(15.5vw, 212px); }
   .light-loop { width: 114%; max-width: none; margin-left: -7%; object-position: center 24%; }
   .hero-stage::after {
     background: linear-gradient(94deg, rgb(10 6 11 / 68%), rgb(29 8 25 / 80%) 24%, rgb(13 6 14 / 80%) 44%, transparent 66%);
@@ -383,7 +359,7 @@ p { color: var(--muted); text-wrap: pretty; }
   --step-gap: clamp(20px, 2.7vw, 44px);
   position: relative;
   isolation: isolate;
-  padding-bottom: clamp(40px, 5vw, 76px);
+  padding-bottom: clamp(80px, 9vw, 116px);
 }
 .workflow-art::after {
   content: '';
@@ -534,7 +510,7 @@ p { color: var(--muted); text-wrap: pretty; }
 #service-preview { padding-top: clamp(36px, 5vw, 78px); }
 #service-preview .section-head { text-align: center; margin-bottom: clamp(34px, 4vw, 60px); }
 #services-title .gold { display: block; }
-.services { display: grid; gap: 22px; }
+.services { display: grid; gap: 50px; }
 .card {
   position: relative;
   isolation: isolate;
@@ -611,6 +587,7 @@ p { color: var(--muted); text-wrap: pretty; }
 .card p, .process-list p { font-size: 1rem; line-height: 1.65; }
 .card p { text-wrap: balance; }
 @media (min-width: 560px) and (max-width: 900px) {
+  .services { gap: 38px; }
   .card {
     display: grid;
     grid-template-columns: 30% 1fr;
