@@ -35,27 +35,24 @@ if (form) {
   });
 }
 
-// Animate only when a section enters; content remains visible without JavaScript.
+// Wait for the destination to be in view before sending light down the steps.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 if (!motionPreference.matches && typeof IntersectionObserver !== 'undefined') {
-  const revealObserver = new IntersectionObserver(entries => {
+  const threshold = 0.6;
+  const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      // Animate only what was held back; content already on screen stays put.
-      const wasHeld = entry.target.classList.contains('pre-arrive');
-      entry.target.classList.remove('pre-arrive');
-      if (wasHeld && !motionPreference.matches) entry.target.classList.add('arriving');
-      revealObserver.unobserve(entry.target);
+      if (entry.intersectionRatio < threshold) continue;
+      const target = entry.target;
+      const surface = target.closest('.workflow-cards') || target;
+      surface.classList.add('is-lit');
+      observer.unobserve(target);
     }
-  }, { threshold: 0.12 });
-  const revealTargets = document.querySelectorAll('.section-head, .services .card, .workflow-card, .process-list > li, .faq-list details');
-  revealTargets.forEach(element => {
-    // Hold back only what is still below the fold, so nothing visible ever blinks out.
-    if (element.getBoundingClientRect().top > window.innerHeight) element.classList.add('pre-arrive');
-    revealObserver.observe(element);
-  });
-  // If the visitor turns motion off mid-visit, show everything immediately.
+  }, { threshold });
+  document.querySelectorAll('.workflow-cards .approved, .services .exhibit')
+    .forEach(element => observer.observe(element));
   motionPreference.addEventListener('change', () => {
-    if (motionPreference.matches) revealTargets.forEach(element => element.classList.remove('pre-arrive'));
-  });
+    observer.disconnect();
+    document.querySelectorAll('.workflow-cards.is-lit, .services .exhibit.is-lit')
+      .forEach(element => element.classList.remove('is-lit'));
+  }, { once: true });
 }

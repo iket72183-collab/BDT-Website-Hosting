@@ -432,10 +432,14 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .workflow-symbol .icon { width: 21px; height: 21px; }
 .approved .workflow-symbol { color: #26191c; background: var(--foil); }
-.workflow-card:not(:last-child)::before {
-  content: '';
+/* The light and the line share endpoints even when the copy wraps. */
+.workflow-card:not(:last-child)::before,
+.workflow-card:not(:last-child) .workflow-symbol::after {
   position: absolute;
   inset: 49px auto -23px 21px;
+}
+.workflow-card:not(:last-child)::before {
+  content: '';
   width: 1px;
   background: linear-gradient(var(--line), var(--line-strong));
 }
@@ -464,8 +468,11 @@ p { color: var(--muted); text-wrap: pretty; }
   .workflow-card { display: block; }
   .workflow-symbol { width: 50px; height: 50px; }
   .workflow-label { margin-top: 20px; }
-  .workflow-card:not(:last-child)::before {
+  .workflow-card:not(:last-child)::before,
+  .workflow-card:not(:last-child) .workflow-symbol::after {
     inset: 25px calc(18px - var(--step-gap)) auto 68px;
+  }
+  .workflow-card:not(:last-child)::before {
     width: auto;
     height: 1px;
     background: linear-gradient(90deg, var(--line), var(--line-strong));
@@ -508,12 +515,14 @@ p { color: var(--muted); text-wrap: pretty; }
   height: 155px;
   margin: 24px auto 0;
 }
-.exhibit::before {
-  content: '';
+.exhibit::before, .exhibit::after {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 150px 150px 0 0;
+}
+.exhibit::before {
+  content: '';
   border: 1px solid #f1bd7d7a;
   background: radial-gradient(ellipse at top, #e9ac704a, #4d1b36 56%, #280d22 80%);
   mask-image: linear-gradient(black 15%, transparent);
@@ -873,6 +882,15 @@ textarea { min-height: 140px; resize: vertical; }
 /* Static, fully visible artwork is the fallback for every enhancement. */
 @keyframes reflect-loop { to { background-position: center, 94% 80%; } }
 @keyframes open-fan { from { transform: rotate(calc(var(--angle) * .4)); } }
+@keyframes pass-light {
+  15%, 85% { opacity: 1; }
+  to { background-position: 100% 100%; }
+}
+@keyframes review-light { from { box-shadow: none; } }
+@keyframes arch-light {
+  from { background-position: 0 0; opacity: 0; box-shadow: none; }
+  55% { opacity: 1; box-shadow: none; }
+}
 @keyframes arrive { from { opacity: .65; transform: translateY(8px); } }
 @media (prefers-reduced-motion: no-preference) {
   .light-loop { transition: scale 4s ease-out; }
@@ -893,12 +911,29 @@ textarea { min-height: 140px; resize: vertical; }
       animation-range: exit 5% exit 59%;
     }
   }
-  /* Only elements below the fold get pre-arrive. The observer retires on entry. */
-  .card.pre-arrive { opacity: 0; transform: translateY(14px); }
-  .card.arriving { transition: opacity .42s ease-out, transform .48s var(--ease), border-color .25s; }
-  @media (max-width: 900px) {
-    .card.pre-arrive { transform: translateY(22px); }
-    .card.arriving { transition: opacity .9s ease-in-out, transform 1s var(--ease), border-color .25s; }
+  /* A 25px spot fills the short axis, so only the long axis travels. */
+  .workflow-cards.is-lit :is(.incoming, .prepared) .workflow-symbol::after {
+    content: '';
+    pointer-events: none;
+    margin: -12px;
+    min-width: 25px;
+    min-height: 25px;
+    opacity: 0;
+    background: radial-gradient(circle closest-side, #fff9dd 16%, #ffda8d 22%, #ffc56666 34%, transparent) no-repeat 0 0 / 25px 25px;
+    animation: pass-light 1s ease-in-out .15s;
+  }
+  .workflow-cards.is-lit .prepared .workflow-symbol::after { animation-delay: 1.25s; }
+  .workflow-cards.is-lit .approved .workflow-symbol {
+    box-shadow: 0 0 0 4px #f9cd811a, 0 0 18px 3px #ffbf6066;
+    animation: review-light .65s ease-out 2.15s backwards;
+  }
+  .services .exhibit.is-lit::after {
+    content: '';
+    background: radial-gradient(ellipse 39% 31%, #ffe1a878, #ffbe6838 43%, #ffb4550a 80%, transparent) no-repeat 0 100% / 100% 200%;
+    mask-image: linear-gradient(black 72%, transparent);
+    box-shadow: inset 0 1px 0 #ffdf9fb3;
+    opacity: .52;
+    animation: arch-light 1.65s ease-in-out;
   }
   .nav-links.is-open { animation: arrive .32s var(--ease); }
   .button:hover .icon, .nav-contact:hover .icon, .footer-links a:hover .icon { transform: translate(2px, -2px); }
@@ -915,5 +950,4 @@ textarea { min-height: 140px; resize: vertical; }
 @media print {
   .site-header, .light-loop { display: none; }
   .hero h1 span { -webkit-text-fill-color: currentColor; }
-  .card.pre-arrive { opacity: 1; transform: none; }
 }
