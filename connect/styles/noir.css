@@ -218,6 +218,30 @@ p { color: var(--muted); text-wrap: pretty; }
   font-weight: 500;
 }
 .nav-links .icon { width: 17px; height: 17px; }
+.motion-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--gold);
+  background: transparent;
+}
+.motion-toggle:hover { color: var(--gold-hi); }
+.motion-toggle:not(.paused) .play, .motion-toggle.paused .pause { display: none; }
+@media (max-width: 900px) {
+  .motion-toggle { margin-right: -12px; }
+}
+@media (max-width: 380px) {
+  .nav:has(.motion-toggle) { gap: 8px; }
+  .motion-toggle { margin-right: -4px; }
+  .nav:has(.motion-toggle) .wordmark { gap: 7px; }
+  .nav:has(.motion-toggle) .wordmark span { padding-left: 8px; }
+}
 .menu-toggle { display: none; padding-inline: 16px; }
 .menu-toggle path { transition: d .25s var(--ease); }
 .menu-toggle[aria-expanded="true"] .menu-upper { d: path("M5 5 19 19"); }
@@ -229,7 +253,6 @@ p { color: var(--muted); text-wrap: pretty; }
   isolation: isolate;
   background: #230a1e;
   overflow: clip;
-  timeline-scope: --overture;
 }
 .hero-backdrop {
   position: absolute;
@@ -247,6 +270,7 @@ p { color: var(--muted); text-wrap: pretty; }
   /* Pin the image until the entire workflow passes. The hero clips it at the services boundary. */
   .hero-backdrop { position: sticky; inset: 0 auto auto; height: 0; }
   .light-loop { height: 100vh; height: 100lvh; }
+  .dust { position: absolute; top: 0; left: 0; }
   /* In portrait, frame both curves while keeping the ribbon rising to the right. */
   @media (max-width: 760px) and (orientation: portrait) {
     .light-loop {
@@ -265,7 +289,6 @@ p { color: var(--muted); text-wrap: pretty; }
   isolation: isolate;
   overflow: clip;
   padding-block: var(--intro-space) clamp(120px, 37vw, 230px);
-  view-timeline: --overture block;
 }
 /* Leave a short stretch of space inside the sticky element's containing block. */
 .hero-stage > .wrap::after {
@@ -317,9 +340,12 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .hero h1 span {
-    background-image: linear-gradient(115deg, #cb8c55 4%, #f9d99e 44%, #c78147 94%), url('../brand/light-loop.webp');
-    background-size: 100% 100%, 128% auto;
-    background-position: center, 44% 52%;
+    background-image:
+      linear-gradient(110deg, transparent 39%, #ffe8b74d 46%, #fff9e8e6 50%, #ffecc045 54%, transparent 61%),
+      linear-gradient(115deg, #cb8c55 4%, #f9d99e 44%, #c78147 94%), url('../brand/light-loop.webp');
+    background-size: 250% 100%, 100% 100%, 128% auto;
+    background-position: 100% 50%, center, var(--reflected-loop);
+    --reflected-loop: calc(44% + 50% * var(--reflection, 0)) calc(52% + 28% * var(--reflection, 0));
     background-blend-mode: screen;
     -webkit-background-clip: text;
     background-clip: text;
@@ -383,14 +409,27 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .showroom::before, .showroom::after {
   content: '';
-  flex: 1;
+  position: absolute;
+  z-index: -1;
+  bottom: 6.5%;
+  right: calc(50% + 8px);
+  width: calc(50% - 8px);
   height: 1px;
-  margin-bottom: 5px;
-  background: linear-gradient(90deg, transparent, #cf9d68);
+  background: linear-gradient(90deg, transparent, #cf9d68 76%, #ffe9b2);
+  transform-origin: right;
+  transform: scaleX(var(--open, 1));
 }
-.showroom::after { transform: scaleX(-1); }
+.showroom::after {
+  right: auto;
+  left: calc(50% + 8px);
+  transform-origin: left;
+  background: linear-gradient(-90deg, transparent, #cf9d68 76%, #ffe9b2);
+}
 .showroom svg { width: clamp(140px, 40vw, 194px); overflow: visible; }
-.showroom use { --angle: 0deg; transform: rotate(var(--angle)); }
+.showroom use {
+  --angle: 0deg;
+  transform: rotate(calc(var(--angle) * (.4 + .6 * var(--open, 1))));
+}
 .workflow-grid { display: grid; gap: 26px; }
 .workflow-heading { text-align: center; }
 .art-kicker { justify-content: center; }
@@ -527,7 +566,47 @@ p { color: var(--muted); text-wrap: pretty; }
   background: radial-gradient(ellipse at top, #e9ac704a, #4d1b36 56%, #280d22 80%);
   mask-image: linear-gradient(black 15%, transparent);
 }
-.service-icon { width: 128px; height: auto; filter: drop-shadow(0 12px 9px #05020799); }
+.artifact { position: relative; width: 128px; max-width: 100%; pointer-events: none; }
+.service-icon { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 9px #05020799); }
+.plan-route { display: none; }
+/* Keep the lighting registered to the 288px cutouts as they move in their arches. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .card.is-active .plan-route {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    filter: drop-shadow(0 0 3px #ffb348);
+  }
+  .card.is-active .plan-route path {
+    stroke-dasharray: 10 100;
+    animation: trace-plan 3.6s ease-in-out infinite;
+  }
+  @keyframes trace-plan {
+    from { stroke-dashoffset: 10; opacity: 0; }
+    10%, 58% { opacity: 1; }
+    70%, to { stroke-dashoffset: -100; opacity: 0; }
+  }
+  #agent-setup.is-active .artifact::after, #workflow-design.is-active .artifact::after {
+    content: '';
+    position: absolute;
+    animation: warm-light 3.6s ease-in-out infinite;
+  }
+  #agent-setup .artifact::after {
+    inset: -8% 45% 74% 21%;
+    background: radial-gradient(circle, #fffad4 2%, #ffbf4ede 15%, #ff941657 35%, transparent 70%);
+  }
+  #workflow-design .artifact::after {
+    inset: -30% 4% 36%;
+    transform-origin: bottom;
+    background: radial-gradient(ellipse 50% 100% at bottom, #fff0aeb3, #ffbb524d 38%, transparent);
+    mask-image: linear-gradient(black 91%, transparent);
+  }
+  @keyframes warm-light {
+    from, to { opacity: .15; transform: scale(.64); }
+    44% { opacity: 1; transform: scale(1); }
+  }
+}
 .card h3 { margin: 20px 0 12px; font-size: clamp(1.7rem, 2.4vw, 2.25rem); }
 .card p, .process-list p { font-size: 1rem; line-height: 1.65; }
 .card p { text-wrap: balance; }
@@ -540,7 +619,7 @@ p { color: var(--muted); text-wrap: pretty; }
     padding: 24px;
   }
   .exhibit { grid-row: span 2; width: 100%; height: 145px; margin: 0; }
-  .service-icon { width: 110px; }
+  .artifact { width: 110px; }
   .card h3 { align-self: end; margin: 0; }
   .card p { text-wrap: pretty; }
 }
@@ -548,12 +627,12 @@ p { color: var(--muted); text-wrap: pretty; }
   .services { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
   .card { padding-bottom: clamp(30px, 3vw, 48px); }
   .exhibit { width: 90%; margin-top: 32px; height: clamp(158px, 15vw, 218px); }
-  .service-icon { width: clamp(126px, 12vw, 170px); }
+  .artifact { width: clamp(126px, 12vw, 170px); }
   .card h3 { margin: 26px 0 16px; font-size: clamp(1.4rem, 2.18vw, 2rem); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* Reuse the existing pointer coordinates, moving just the soft highlight. */
-  .hero-stage::before, .workflow-art::before, .card::before {
+  .hero-stage.is-lit::before, .services.is-lit .card::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -565,7 +644,6 @@ p { color: var(--muted); text-wrap: pretty; }
     background: radial-gradient(closest-side, rgb(241 192 140 / 8%), transparent);
     transform: translate(var(--spot-x, -100%), var(--spot-y, -100%));
   }
-  .hero-stage::before { transform: translate(var(--light-x, -100%), var(--light-y, -100%)); }
   .card:hover { border-color: var(--line-strong); }
 }
 
@@ -588,6 +666,16 @@ p { color: var(--muted); text-wrap: pretty; }
   font: italic 400 2.2rem/1 var(--italic);
   letter-spacing: -.045em;
 }
+.process-list li > span::after {
+  content: '';
+  display: block;
+  width: 1.1em;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), var(--line));
+}
+@media (max-width: 900px) {
+  .process-list li > span::after { margin-top: 12px; }
+}
 .process-list h3 { margin-bottom: 10px; font-size: clamp(1.5rem, 2vw, 1.875rem); }
 @media (min-width: 901px) {
   .process-layout { gap: 56px; }
@@ -602,12 +690,7 @@ p { color: var(--muted); text-wrap: pretty; }
     font-size: 3.4rem;
     margin-bottom: 28px;
   }
-  .process-list li > span::after {
-    content: '';
-    height: 1px;
-    flex: 1;
-    background: linear-gradient(90deg, var(--line-strong), var(--line));
-  }
+  .process-list li > span::after { flex: 1; }
   .faq-grid, .contact-panel {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: clamp(48px, 7vw, 104px);
@@ -880,53 +963,119 @@ textarea { min-height: 140px; resize: vertical; }
 }
 
 /* Static, fully visible artwork is the fallback for every enhancement. */
-@keyframes reflect-loop { to { background-position: center, 94% 80%; } }
-@keyframes open-fan { from { transform: rotate(calc(var(--angle) * .4)); } }
-@keyframes pass-light {
-  15%, 85% { opacity: 1; }
-  to { background-position: 100% 100%; }
+@keyframes breathe { to { scale: 1.045; } }
+@keyframes reflect-loop {
+  0%, 6% { background-position: 100% 50%, center, var(--reflected-loop); }
+  32%, to { background-position: 0% 50%, center, var(--reflected-loop); }
 }
-@keyframes review-light { from { box-shadow: none; } }
+@keyframes pass-light {
+  from { background-position: 0 0; opacity: 0; }
+  3%, 14% { opacity: 1; }
+  17%, to { background-position: 100% 100%; opacity: 0; }
+}
+@keyframes receive {
+  0%, 23%, to { box-shadow: none; }
+  6% { box-shadow: 0 0 0 4px #f9cd811a, 0 0 18px 3px #ffbf6066; }
+}
+@keyframes deliver {
+  from { transform: scaleX(.06); background: var(--gold-hi); }
+  55% { background: var(--gold); }
+}
+@keyframes glimmer {
+  40% { transform: rotate(135deg) scale(1.6); box-shadow: 0 0 7px #ffd483; background: white; }
+  to { transform: rotate(225deg); }
+}
+@keyframes approve { from { stroke-dashoffset: 1; } }
+@keyframes ripple {
+  from { opacity: .9; transform: scale(.95); }
+  to { opacity: 0; transform: scale(1.6); }
+}
 @keyframes arch-light {
-  from { background-position: 0 0; opacity: 0; box-shadow: none; }
-  55% { opacity: 1; box-shadow: none; }
+  from { background-position: 0 0; opacity: 0; }
+  55% { opacity: 1; }
+}
+@keyframes rule { from { transform: scaleX(0); } }
+@keyframes brighten { from { color: #bb895e; } }
+@keyframes aura { to { transform: translate(14%, 8%); } }
+@keyframes halo {
+  from, 42%, to { opacity: 0; transform: scale(1.09, 1.38); }
+  3% { opacity: .64; transform: scale(1); }
+}
+@keyframes sheen {
+  from, 5% { background-position: 100% 50%, center; }
+  27%, to { background-position: 0% 50%, center; }
 }
 @keyframes arrive { from { opacity: .65; transform: translateY(8px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .light-loop { transition: scale 4s ease-out; }
-  @starting-style {
-    .light-loop { scale: 1.08; }
+  .hero.is-lit .light-loop { animation: breathe 12s ease-in-out infinite alternate; }
+  .hero-stage.is-lit h1 span { animation: reflect-loop 7.6s ease-in-out infinite; }
+  .hero.is-lit .showroom use,
+  .hero.is-lit .showroom::before,
+  .hero.is-lit .showroom::after {
+    transition: transform .28s ease-out;
   }
-  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 320px) {
-    .hero h1 span {
-      animation: reflect-loop linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 320px;
-    }
+  .hero.is-lit .fan-jewel {
+    filter: drop-shadow(0 0 6px rgb(255 187 91 / calc(var(--open) * var(--open) * .95)));
+    transition: filter .45s;
   }
-  @supports (animation-timeline: view()) and (timeline-scope: --overture) and (animation-range: exit) {
-    .showroom use {
-      animation: open-fan ease-in-out both;
-      animation-timeline: --overture;
-      animation-range: exit 5% exit 59%;
-    }
-  }
-  /* A 25px spot fills the short axis, so only the long axis travels. */
+
+  /* Both legs use the same period. Each point crosses its line in the first
+     17% of its cycle, meeting the next symbol just as that symbol lights up. */
   .workflow-cards.is-lit :is(.incoming, .prepared) .workflow-symbol::after {
     content: '';
     pointer-events: none;
     margin: -12px;
     min-width: 25px;
     min-height: 25px;
-    opacity: 0;
     background: radial-gradient(circle closest-side, #fff9dd 16%, #ffda8d 22%, #ffc56666 34%, transparent) no-repeat 0 0 / 25px 25px;
-    animation: pass-light 1s ease-in-out .15s;
+    opacity: 0;
+    animation: pass-light 7s ease-in-out .25s infinite;
   }
-  .workflow-cards.is-lit .prepared .workflow-symbol::after { animation-delay: 1.25s; }
-  .workflow-cards.is-lit .approved .workflow-symbol {
-    box-shadow: 0 0 0 4px #f9cd811a, 0 0 18px 3px #ffbf6066;
-    animation: review-light .65s ease-out 2.15s backwards;
+  .workflow-cards.is-lit .prepared .workflow-symbol::after { animation-delay: 1.65s; }
+  .workflow-cards.is-lit .workflow-symbol { animation: receive 7s ease-out infinite; }
+  .workflow-cards.is-lit .prepared .workflow-symbol { animation-delay: 1.28s; }
+  .workflow-cards.is-lit .approved .workflow-symbol { animation-delay: 2.68s; }
+  .workflow-card.is-active .workflow-symbol { border-color: var(--gold-hi); }
+  .workflow-card.is-active .workflow-label { color: var(--gold-hi); }
+  .incoming.is-active .document-lines i {
+    transform-origin: left;
+    animation: deliver 1s var(--ease);
   }
+  .incoming.is-active .document-lines i + i { animation-delay: .16s; }
+  .prepared.is-active .draft-pair span::before { animation: glimmer 1s var(--ease); }
+  .prepared.is-active .draft-pair span + span::before { animation-delay: .16s; }
+  .approved.is-active .workflow-symbol { position: relative; }
+  .approved.is-active path { stroke-dasharray: 1; animation: approve .68s ease-out; }
+  .approved.is-active .workflow-symbol::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--gold-hi);
+    border-radius: 50%;
+    animation: ripple 1s ease-out both;
+  }
+  @supports (mask-composite: exclude) {
+    .workflow-cards.is-lit::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(240px circle at var(--spot-x, 20%) var(--spot-y, 0%), #ffe7b7, transparent);
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+    @media (hover: none) {
+      .workflow-cards.is-lit::before {
+        background: linear-gradient(115deg, transparent 40%, #ffdfa5ba, transparent 60%) 0 50% / 250% 100%;
+        animation: rim 7s ease-in-out infinite alternate;
+      }
+      @keyframes rim { to { background-position: 100% 50%; } }
+    }
+  }
+
+  /* Keep the text steady while the cutouts lift clear of the arches. */
   .services .exhibit.is-lit::after {
     content: '';
     background: radial-gradient(ellipse 39% 31%, #ffe1a878, #ffbe6838 43%, #ffb4550a 80%, transparent) no-repeat 0 100% / 100% 200%;
@@ -934,6 +1083,56 @@ textarea { min-height: 140px; resize: vertical; }
     box-shadow: inset 0 1px 0 #ffdf9fb3;
     opacity: .52;
     animation: arch-light 1.65s ease-in-out;
+    transition: opacity .5s;
+  }
+  .services:has(.is-active) .card:not(.is-active) .exhibit::after { opacity: .18; }
+  .services .is-active .exhibit::after { opacity: 1; }
+  .services.is-lit .exhibit { transition: transform .55s var(--ease); }
+  .services.is-lit .artifact { transition: transform .6s var(--ease); }
+  .services .card.is-active { border-color: var(--line-strong); }
+  .card.is-active .exhibit {
+    transform: perspective(720px) rotateX(calc(var(--y, 0) * -4deg)) rotateY(calc(var(--x, 0) * 4deg));
+  }
+  .card.is-active .artifact {
+    transform: translate(calc(var(--x, 0) * 8px), calc(var(--y, 0) * 6px - 6px)) scale(1.04);
+  }
+
+  .process-list li.is-lit > span {
+    color: var(--gold-hi);
+    animation: brighten 1.1s ease-out both;
+  }
+  .process-list li.is-lit > span::after {
+    transform-origin: left;
+    animation: rule .95s var(--ease) both;
+  }
+  @media (min-width: 901px) {
+    .process-list li.is-lit:nth-child(2) > span, .process-list li.is-lit:nth-child(2) > span::after { animation-delay: .18s; }
+    .process-list li.is-lit:nth-child(3) > span, .process-list li.is-lit:nth-child(3) > span::after { animation-delay: .36s; }
+  }
+  .consultation-section.is-lit { isolation: isolate; overflow: clip; }
+  .consultation-section.is-lit::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -10% 0 0 -20%;
+    background: radial-gradient(ellipse 45% 43% at 26% 20%, #b547742e, transparent),
+                radial-gradient(ellipse 34% 45% at 79% 76%, #ad467c2e, transparent);
+    animation: aura 18s ease-in-out infinite alternate;
+  }
+  .call-option.is-lit .button { position: relative; }
+  .call-option.is-lit .button::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -1px;
+    border: 1px solid var(--gold);
+    border-radius: inherit;
+    animation: halo 5.5s ease-out infinite;
+  }
+  .inquiry-form .button.is-lit:enabled {
+    background: linear-gradient(110deg, transparent 40%, #fff8dbcf, transparent 60%) 100% 50% / 250% 100%, var(--foil);
+    animation: sheen 7s ease-in-out infinite;
   }
   .nav-links.is-open { animation: arrive .32s var(--ease); }
   .button:hover .icon, .nav-contact:hover .icon, .footer-links a:hover .icon { transform: translate(2px, -2px); }

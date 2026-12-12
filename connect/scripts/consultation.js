@@ -34,25 +34,3 @@ if (form) {
     success: 'Your request has been sent. BDT Talent Group will follow up by email to discuss your workflow and next steps.',
   });
 }
-
-// Wait for the destination to be in view before sending light down the steps.
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (!motionPreference.matches && typeof IntersectionObserver !== 'undefined') {
-  const threshold = 0.6;
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio < threshold) continue;
-      const target = entry.target;
-      const surface = target.closest('.workflow-cards') || target;
-      surface.classList.add('is-lit');
-      observer.unobserve(target);
-    }
-  }, { threshold });
-  document.querySelectorAll('.workflow-cards .approved, .services .exhibit')
-    .forEach(element => observer.observe(element));
-  motionPreference.addEventListener('change', () => {
-    observer.disconnect();
-    document.querySelectorAll('.workflow-cards.is-lit, .services .exhibit.is-lit')
-      .forEach(element => element.classList.remove('is-lit'));
-  }, { once: true });
-}
