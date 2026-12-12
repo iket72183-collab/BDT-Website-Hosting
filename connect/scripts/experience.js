@@ -4,7 +4,6 @@
 
   const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const toggle = document.querySelector('.motion-toggle');
   const hero = document.querySelector('.hero');
   const stage = hero.querySelector('.hero-stage');
   const lettering = stage.querySelector('h1 span');
@@ -76,7 +75,7 @@
   // Scroll sampling also works in browsers without CSS scroll timelines.
   function updateHero() {
     const start = Math.min(innerHeight, stage.offsetHeight + 40);
-    const progress = clamp((start - fan.getBoundingClientRect().bottom) / Math.min(390, innerHeight * .46));
+    const progress = clamp((start - fan.getBoundingClientRect().bottom) / Math.min(420, innerHeight * .5));
     fan.style.setProperty('--open', progress.toFixed(3));
     lettering.style.setProperty('--reflection', clamp(scrollY / 320).toFixed(3));
     if (!pointer.matches) breezeY = -14 * progress;
@@ -175,11 +174,7 @@
   }
 
   function syncMotion() {
-    toggle.hidden = quiet.matches;
-    const paused = toggle.classList.contains('paused');
-    toggle.title = paused ? 'Play animations' : 'Pause animations';
-    toggle.setAttribute('aria-label', toggle.title);
-    running = !quiet.matches && !paused && !document.hidden;
+    running = !quiet.matches && !document.hidden;
     if (running) {
       // Set the initial fold before transitions are enabled by the observer.
       updateHero();
@@ -203,10 +198,6 @@
     }
   }
 
-  toggle.addEventListener('click', () => {
-    toggle.classList.toggle('paused');
-    syncMotion();
-  });
   quiet.addEventListener('change', syncMotion);
   pointer.addEventListener('change', () => {
     resetLights.forEach(reset => reset());
