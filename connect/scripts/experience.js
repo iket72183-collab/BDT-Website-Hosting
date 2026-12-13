@@ -72,10 +72,13 @@
     group.forEach(item => item.classList.toggle('is-active', item === active));
   }
 
-  // Scroll sampling also works in browsers without CSS scroll timelines.
+  // Ease every part of the fan together as its center rises from the fold.
+  // Reversing the scroll retraces the same positions without a trailing tween.
   function updateHero() {
-    const start = Math.min(innerHeight, stage.offsetHeight + 40);
-    const progress = clamp((start - fan.getBoundingClientRect().bottom) / Math.min(420, innerHeight * .5));
+    const viewport = Math.min(backdrop.offsetHeight || innerHeight, stage.offsetHeight);
+    const { top, height } = fan.getBoundingClientRect();
+    const t = clamp((viewport - top - height / 2) / Math.min(560, viewport * .6));
+    const progress = t * t * (3 - 2 * t);
     fan.style.setProperty('--open', progress.toFixed(3));
     lettering.style.setProperty('--reflection', clamp(scrollY / 320).toFixed(3));
     if (!pointer.matches) breezeY = -14 * progress;
@@ -180,7 +183,7 @@
     running = !quiet.matches && !document.hidden;
     syncPointer();
     if (running) {
-      // Set the initial fold before transitions are enabled by the observer.
+      // Set the initial fold before the first observer callback.
       updateHero();
       scenes.forEach(scene => observer.observe(scene));
       window.addEventListener('scroll', scheduleScroll, { passive: true });
