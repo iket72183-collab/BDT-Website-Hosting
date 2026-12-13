@@ -149,6 +149,9 @@
       { rootMargin: "-22% 0px -58% 0px" }
     );
     navSections.forEach((section) => navObserver.observe(section));
+    // Returning to the hero clears the previous section's active link.
+    const hero = document.getElementById("top");
+    if (hero) navObserver.observe(hero);
   }
 
   // Subtle progressive scroll-reveal animations
