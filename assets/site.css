@@ -864,7 +864,7 @@ p {
 
   .hero-light::after {
     background:
-      linear-gradient(transparent 3%, #0905097a 32% 68%, transparent 88%, var(--bg-alt)),
+      linear-gradient(transparent 3%, #0905097a 32% 68%, transparent 88%),
       radial-gradient(ellipse at center, #1c111880, transparent 72%);
   }
 
@@ -953,6 +953,10 @@ p {
   to { transform: translateY(14%); }
 }
 
+@keyframes hero-release {
+  to { transform: translateY(var(--travel)); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-crest, .hero-inner > .eyebrow, .hero-mission, .hero-lede, .hero-actions {
     animation: hero-rise 740ms var(--ease) backwards;
@@ -980,6 +984,42 @@ p {
       animation-timeline: scroll(root);
       animation-range: 0px 100svh;
     }
+  }
+}
+
+@media (max-width: 960px) {
+  /* Clip at the stationary edge. Let the fade extend past the moving silk
+     so fractional scroll positions can't expose a strip of artwork. */
+  .hero-track { overflow: clip; }
+  .hero { overflow: visible; }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 78% -2px -22%;
+    background: linear-gradient(transparent, var(--bg-alt) 48%);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 1px) and (height: round(1px, 1px)) {
+    /* Keep the anchor still and let the hero settle on a whole pixel. */
+    .hero-track {
+      --travel: clamp(56px, round(14svh, 1px), 132px);
+      padding-bottom: var(--travel);
+      background: var(--bg-alt);
+    }
+
+    /* Ease into the page's scroll speed over twice the reserved distance. */
+    .hero {
+      animation: hero-release cubic-bezier(.333, .667, .667, 1) both;
+      animation-timeline: scroll(root);
+      animation-range: 0px calc(2 * var(--travel));
+    }
+
+    .hero-light { animation-timing-function: ease-in-out; }
   }
 }
 
@@ -1324,8 +1364,33 @@ html:has(.crew-view[open]) { overflow: hidden; }
   }
 }
 
+@keyframes product-entry {
+  from { opacity: .45; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 960px) {
-  #products { padding-top: 24px; }
+  #products {
+    padding-top: 24px;
+    border-top: 0;
+  }
+
+  /* Bypass the timed stagger on touch layouts, even without view timelines. */
+  #products .reveal {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: entry 0px entry 96px) {
+      #products .reveal:not(:focus-within) {
+        animation: product-entry ease-out both;
+        animation-timeline: view(block 0px);
+        animation-range: entry 0px entry 96px;
+      }
+    }
+  }
 
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
