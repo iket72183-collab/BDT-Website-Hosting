@@ -1,6 +1,6 @@
 /*
  * BDT Talent Group — Unified Navigation, Motion & Inquiry Script
- * Keeps mobile hamburger sheet, desktop Follow drawer ([hidden]-backed),
+ * Keeps mobile hamburger sheet, shared Follow disclosure,
  * active nav highlighting, subtle scroll-reveals, and Formspree AJAX intact.
  */
 (() => {
@@ -34,22 +34,36 @@
     syncHeader();
   }
 
-  // Mobile hamburger menu
+  // Follow is a dropdown on desktop and a disclosure inside the mobile menu.
   const menuToggle = document.querySelector(".menu-toggle");
   const menu = document.getElementById("primary-menu");
   const menuLabel = menuToggle?.querySelector(".menu-toggle-label");
+  const socialToggle = document.querySelector(".social-toggle");
+  const socialMenu = document.getElementById("social-links");
 
   if (menuToggle && menu) {
+    const setSocialOpen = (open) => {
+      if (!socialMenu || !socialToggle) return;
+      socialMenu.hidden = !open;
+      socialToggle.setAttribute("aria-expanded", String(open));
+    };
+
     const setMenuOpen = (open) => {
+      if (!open) setSocialOpen(false);
       menu.classList.toggle("is-open", open);
       root.classList.toggle("menu-open", open);
       menuToggle.setAttribute("aria-expanded", String(open));
       if (menuLabel) menuLabel.textContent = open ? "Close" : "Menu";
+      if (open) menu.scrollTop = 0;
     };
 
     menuToggle.addEventListener("click", () => {
       setMenuOpen(!menu.classList.contains("is-open"));
     });
+
+    if (socialToggle && socialMenu) {
+      socialToggle.addEventListener("click", () => setSocialOpen(socialMenu.hidden));
+    }
 
     menu.addEventListener("click", (event) => {
       if (event.target instanceof Element && event.target.closest("a")) {
@@ -57,60 +71,29 @@
       }
     });
 
-    document.addEventListener("pointerdown", (event) => {
-      if (!menu.classList.contains("is-open")) return;
-      const target = event.target;
-      if (target instanceof Node && (menu.contains(target) || menuToggle.contains(target))) return;
-      setMenuOpen(false);
-    });
+    const dismissOutside = ({ target }) => {
+      if (menu.classList.contains("is-open")) {
+        if (!menu.contains(target) && !menuToggle.contains(target)) setMenuOpen(false);
+      } else if (socialMenu && !socialMenu.hidden && !socialMenu.contains(target) && !socialToggle.contains(target)) {
+        setSocialOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && menu.classList.contains("is-open")) {
+      if (event.key !== "Escape") return;
+      if (socialMenu && !socialMenu.hidden) {
+        setSocialOpen(false);
+        socialToggle.focus();
+      } else if (menu.classList.contains("is-open")) {
         setMenuOpen(false);
         menuToggle.focus();
       }
     });
 
-    onMediaChange(desktopQuery, (e) => {
-      if (e.matches) setMenuOpen(false);
-    });
-  }
-
-  // Desktop Follow social dropdown ([hidden]-backed — immune to ghosting)
-  const socialToggle = document.querySelector(".social-toggle");
-  const socialMenu = document.getElementById("social-links");
-
-  if (socialToggle && socialMenu) {
-    const setSocialOpen = (open) => {
-      socialMenu.hidden = !open;
-      socialToggle.setAttribute("aria-expanded", String(open));
-    };
-
-    socialToggle.addEventListener("click", () => {
-      setSocialOpen(socialMenu.hidden);
-    });
-
-    document.addEventListener("pointerdown", (event) => {
-      if (socialMenu.hidden) return;
-      const target = event.target;
-      if (target instanceof Node && (socialMenu.contains(target) || socialToggle.contains(target))) return;
-      setSocialOpen(false);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !socialMenu.hidden) {
-        setSocialOpen(false);
-        socialToggle.focus();
-      }
-    });
-
-    socialMenu.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest("a")) {
-        setSocialOpen(false);
-      }
-    });
-
-    onMediaChange(desktopQuery, () => setSocialOpen(false));
+    onMediaChange(desktopQuery, () => setMenuOpen(false));
+    onMediaChange(window.matchMedia("(orientation: landscape)"), () => setMenuOpen(false));
   }
 
   // Active nav section highlight on homepage
@@ -209,6 +192,59 @@
     }
   } else {
     showAllReveals();
+  }
+
+  // Run decorative motion only in view. CSS handles reduced motion.
+  const scenes = document.querySelectorAll(".hero, .plate-stage, .phone-button");
+  if (scenes.length && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("in-view", entry.isIntersecting);
+      }
+    });
+    scenes.forEach((scene) => observer.observe(scene));
+  }
+
+  // Full-size artwork links also work without scripting or dialog support.
+  const viewer = document.querySelector(".crew-view");
+  if (viewer && typeof viewer.showModal === "function") {
+    const mount = viewer.querySelector(".crew-image");
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener("close", () => mount.replaceChildren());
+
+    for (const link of document.querySelectorAll(".plate-stage")) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const image = new Image();
+        image.alt = link.querySelector("img").alt;
+        image.src = link.href;
+        viewer.querySelector("#crew-name").textContent = link.closest("figure").querySelector("strong").textContent;
+        mount.replaceChildren(image);
+        viewer.showModal();
+      });
+
+      let frame;
+      link.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || reduceMotion.matches) return;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const { left, top } = link.getBoundingClientRect();
+          link.style.setProperty("--x", event.clientX - left + "px");
+          link.style.setProperty("--y", event.clientY - top + "px");
+          link.classList.add("lit");
+        });
+      });
+      const clearLight = () => {
+        cancelAnimationFrame(frame);
+        link.classList.remove("lit");
+      };
+      link.addEventListener("pointerleave", clearLight);
+      link.addEventListener("pointercancel", clearLight);
+    }
   }
 
   // Contact / Support AJAX submission via Formspree (shared window.BDTForms)
