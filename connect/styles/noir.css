@@ -147,6 +147,46 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 :is(.button, .menu-toggle, .nav-contact):active { filter: brightness(.86); }
 
+/* Keep the decorative rim inside the two primary actions. */
+.rim { position: absolute; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.nav-contact, .button)[data-spotlight] {
+    translate: 0 0;
+    transition: translate .22s ease-out;
+  }
+  :is(.nav-contact, .button)[data-spotlight].is-active {
+    translate: calc(var(--x, 0) * 7px) calc(var(--y, 0) * 4.5px);
+  }
+  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+    .rim {
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1.5px;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .3s;
+      -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+    .rim::before {
+      content: '';
+      position: absolute;
+      width: 116%;
+      aspect-ratio: 1;
+      left: -8%;
+      top: 50%;
+      translate: 0 -50%;
+      background: conic-gradient(transparent 59%, #fff1c8 72%, transparent 84%);
+      animation: orbit 2.5s linear infinite paused;
+    }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    .is-active > .rim { opacity: 1; }
+    .is-active > .rim::before { animation-play-state: running; }
+  }
+}
+
 /* Sticky navigation */
 .site-header {
   position: sticky;
@@ -356,7 +396,6 @@ p { color: var(--muted); text-wrap: pretty; }
 
 /* The fan and headings share a soft shade, fading to solid ink below the cards. */
 .workflow-art {
-  --step-gap: clamp(20px, 2.7vw, 44px);
   position: relative;
   isolation: isolate;
   padding-bottom: clamp(80px, 9vw, 116px);
@@ -415,94 +454,242 @@ p { color: var(--muted); text-wrap: pretty; }
   font: 500 clamp(2.4rem, 10vw, 4rem)/1.09 var(--serif);
   letter-spacing: -.04em;
 }
-.workflow-cards {
-  display: grid;
-  gap: 30px;
+/* One tiled, static grain layer over the plum gradients. */
+#main:has(.hero) {
   position: relative;
-  margin: 0;
-  padding: 26px clamp(16px, 4.5vw, 24px);
+  isolation: isolate;
+}
+#main:has(.hero)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h144v144H0z'/%3E%3C/svg%3E");
+}
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid rgb(217 185 126 / 14%);
+  border-top-color: rgb(217 185 126 / 30%);
+  border-radius: 20px;
+  background: rgb(22 13 28 / 68%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glass {
+    --mx: 50%;
+    --my: 0%;
+    border-top-color: rgb(217 185 126 / 14%);
+  }
+  .glass::before, .glass::after {
+    contain: paint;
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+    .glass::before {
+      content: '';
+      padding: 1px;
+      background: radial-gradient(310px circle at var(--mx) var(--my), #ffdd9f, transparent);
+      -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+  }
+  .glass::after {
+    content: '';
+    z-index: -1;
+    background: radial-gradient(240px circle at var(--mx) var(--my), #f0d7a3, transparent);
+  }
+  .glass.is-active::before { opacity: 1; }
+  .glass.is-active::after { opacity: .13; }
+}
+
+/* A shared route connecting the icons in the example and the consultation numbers. */
+.steps {
+  --pad: clamp(16px, 4vw, 24px);
+  --node: 42px;
+  --step-gap: 20px;
+  display: grid;
+  gap: var(--step-gap);
+  isolation: isolate;
   list-style: none;
-  border: 1px solid rgb(255 227 177 / 24%);
-  border-radius: 24px;
-  background: linear-gradient(122deg, rgb(255 236 221 / 6%), transparent 44%), rgb(12 7 17 / 58%);
-  box-shadow: inset 0 1px rgb(255 247 219 / 9%), 0 24px 70px -30px #050104ba;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  margin: 0;
+  padding: 0;
 }
-.workflow-card {
-  position: relative;
+.steps > li {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  gap: 14px;
+  padding: var(--pad);
 }
+.steps > li:first-child { z-index: 2; }
+.steps > li:nth-child(2) { z-index: 1; }
 .workflow-symbol {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: var(--node);
+  height: var(--node);
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   color: var(--gold-hi);
   background: #231420;
 }
 .workflow-symbol .icon { width: 21px; height: 21px; }
-.approved .workflow-symbol { color: #26191c; background: var(--foil); }
-/* The light and the line share endpoints even when the copy wraps. */
-.workflow-card:not(:last-child)::before,
-.workflow-card:not(:last-child) .workflow-symbol::after {
-  position: absolute;
-  inset: 49px auto -23px 21px;
+.workflow-card:last-child .workflow-symbol { color: #26191c; background: var(--foil); }
+.workflow-label { display: block; margin-bottom: 6px; letter-spacing: .1em; }
+.workflow-copy strong, .draft-pair {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
 }
-.workflow-card:not(:last-child)::before {
-  content: '';
-  width: 1px;
-  background: linear-gradient(var(--line), var(--line-strong));
-}
-.workflow-label { margin-bottom: 5px; letter-spacing: .1em; }
-.workflow-copy strong { display: block; font-size: 1.0625rem; font-weight: 500; line-height: 1.45; }
 .workflow-copy small { display: block; margin-top: 6px; color: var(--muted); font-size: .875rem; }
 .document-lines { display: grid; gap: 6px; width: 65%; margin-top: 14px; }
-.document-lines i { height: 3px; border-radius: 4px; background: var(--line); }
+.document-lines i, .draft-pair i { height: 3px; border-radius: 4px; background: var(--line); }
 .document-lines i:last-child { width: 64%; }
-.draft-pair { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
-.draft-pair span { color: var(--muted); font-size: .8125rem; }
-.draft-pair span::before {
+.draft-pair {
+  display: grid;
+  grid-template-columns: fit-content(calc(100% - 38px)) minmax(24px, 1fr);
+  max-width: 252px;
+  gap: 6px 14px;
+}
+.draft-pair span { display: contents; }
+.draft-pair i { align-self: center; overflow: clip; }
+.draft-pair span + span i { width: 70%; }
+.process-list { --node: 2.625rem; }
+.process-list .step-number {
+  align-self: start;
+  height: var(--node);
+  color: var(--gold-hi);
+  font: italic 400 2.2rem/1 var(--italic);
+  letter-spacing: -.045em;
+  text-align: center;
+}
+.track {
+  /* Run from the current node to the next one, across both 1px borders. */
+  --start: calc(var(--pad) + var(--node) + 10px);
+  --end: calc(10px - var(--pad) - var(--step-gap) - 2px);
+  --axis: calc(var(--pad) + var(--node) / 2 - 9px);
+  --line-size: 1px 100%;
+  --direction: 180deg;
+  --from: 0%, -50%;
+  --to: 0%, 50%;
+  position: absolute;
+  inset: var(--start) auto var(--end) var(--axis);
+  width: 19px;
+  overflow: clip;
+  pointer-events: none;
+}
+.track::before, .track::after {
   content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin: 0 7px 2px 0;
-  transform: rotate(45deg);
-  background: var(--gold);
+  position: absolute;
+  inset: 0;
+}
+.track::before {
+  background: linear-gradient(#d9b97e 0 0) center / var(--line-size) no-repeat;
+  opacity: .16;
+  transition: opacity 220ms ease;
+}
+.steps > :is(:focus-visible, :has(+ :focus-visible)) .track::before { opacity: .55; }
+@media (hover: hover) and (pointer: fine) {
+  .steps > :is(:hover, :has(+ :hover)) .track::before { opacity: .55; }
 }
 @media (min-width: 761px) {
   .workflow-grid { gap: 34px; }
   .art-title { font-size: clamp(2.8rem, 4.65vw, 4.5rem); }
   .art-title br { display: none; }
-  .workflow-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--step-gap); padding: clamp(28px, 3.2vw, 48px); }
-  .workflow-card { display: block; }
-  .workflow-symbol { width: 50px; height: 50px; }
+  .steps {
+    --pad: clamp(16px, 2.25vw, 32px);
+    --node: 50px;
+    --step-gap: clamp(14px, 2vw, 28px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .steps > li { display: block; }
   .workflow-label { margin-top: 20px; }
-  .workflow-card:not(:last-child)::before,
-  .workflow-card:not(:last-child) .workflow-symbol::after {
-    inset: 25px calc(18px - var(--step-gap)) auto 68px;
+  .process-list { --node: 3.75rem; }
+  .process-list .step-number {
+    display: block;
+    width: var(--node);
+    font-size: 3.4rem;
+    margin-bottom: 24px;
   }
-  .workflow-card:not(:last-child)::before {
+  .track {
+    --line-size: 100% 1px;
+    --direction: 90deg;
+    --from: -50%, 0%;
+    --to: 50%, 0%;
+    inset: var(--axis) var(--end) auto var(--start);
     width: auto;
-    height: 1px;
-    background: linear-gradient(90deg, var(--line), var(--line-strong));
+    height: 19px;
   }
-  .workflow-card:not(:last-child)::after {
+}
+
+/* The pulse leaves at 5% and arrives at 35%. Each leg starts 30% later. */
+@keyframes pass-light {
+  0%, 5% { transform: translate(var(--from)); opacity: 0; }
+  9%, 31% { opacity: 1; }
+  35%, to { transform: translate(var(--to)); opacity: 0; }
+}
+@keyframes receive {
+  from, 24%, to { opacity: 0; }
+  5% { opacity: 1; }
+}
+@keyframes light-number {
+  from, 24%, to { opacity: .88; }
+  5% { opacity: 1; }
+}
+@keyframes draft {
+  from, 4% { transform: translateX(-100%); }
+  23%, to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .workflow-cards.is-lit, #how.is-lit .process-list { --flow: running; }
+  .steps > li {
+    --delay: 0s;
+    --cycle: 4.8s ease-in-out var(--delay) infinite var(--flow, paused);
+  }
+  .steps > li:nth-child(2) { --delay: 1.44s; }
+  .steps > li:nth-child(3) { --delay: 2.88s; }
+  .steps .step-number { animation: light-number var(--cycle) both; }
+  .steps > li > div { border-radius: inherit; }
+  .steps > li > div::before {
     content: '';
     position: absolute;
-    top: 22px;
-    right: calc(18px - var(--step-gap));
-    width: 7px;
-    height: 7px;
-    border: solid var(--line-strong);
-    border-width: 1px 1px 0 0;
-    transform: rotate(45deg);
+    pointer-events: none;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid #eec48aaa;
+    box-shadow: inset 0 0 50px #e9b76a20, 0 0 22px #e9b76a20;
+    animation: receive var(--cycle) both;
   }
+  .track::after {
+    background:
+      radial-gradient(circle, #fff5d1 2px, #ffda92 3px, #ffba5477 4px, transparent 10px),
+      linear-gradient(var(--direction), transparent 14%, #ffdaa4 50%, transparent 56%)
+        center / var(--line-size) no-repeat;
+    animation: pass-light var(--cycle) both;
+  }
+  .process-list .track { opacity: .84; }
+  .draft-pair i::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #ffdc96, transparent);
+    animation: draft var(--cycle) both;
+  }
+  .draft-pair span + span i::after { animation-delay: calc(var(--delay) + .16s); }
 }
 
 /* A lit niche for each of the three backstage objects. */
@@ -512,15 +699,8 @@ p { color: var(--muted); text-wrap: pretty; }
 #services-title .gold { display: block; }
 .services { display: grid; gap: 50px; }
 .card {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: linear-gradient(160deg, #24111f, #120e14 70%);
-  border: 1px solid var(--line);
-  border-radius: 20px;
   padding: 0 clamp(20px, 2vw, 28px) 28px;
   text-align: center;
-  transition: border-color .25s;
 }
 .exhibit {
   position: relative;
@@ -608,8 +788,11 @@ p { color: var(--muted); text-wrap: pretty; }
   .card h3 { margin: 26px 0 16px; font-size: clamp(1.4rem, 2.18vw, 2rem); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Reuse the existing pointer coordinates, moving just the soft highlight. */
-  .hero-stage.is-lit::before, .services.is-lit .card::before {
+  .hero-backdrop {
+    translate: var(--drift, 0px) 0;
+    transition: translate .7s ease-out;
+  }
+  .hero-stage.is-lit.is-active::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -619,9 +802,8 @@ p { color: var(--muted); text-wrap: pretty; }
     height: 640px;
     pointer-events: none;
     background: radial-gradient(closest-side, rgb(241 192 140 / 8%), transparent);
-    transform: translate(var(--spot-x, -100%), var(--spot-y, -100%));
+    transform: translate(var(--mx, -100%), var(--my, -100%));
   }
-  .card:hover { border-color: var(--line-strong); }
 }
 
 /* Process and questions */
@@ -636,38 +818,11 @@ p { color: var(--muted); text-wrap: pretty; }
   align-items: start;
   gap: 36px;
 }
-.process-list { display: grid; gap: 26px; margin: 0; padding: 0; list-style: none; }
-.process-list li { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: baseline; }
-.process-list li > span {
-  color: var(--gold);
-  font: italic 400 2.2rem/1 var(--italic);
-  letter-spacing: -.045em;
-}
-.process-list li > span::after {
-  content: '';
-  display: block;
-  width: 1.1em;
-  height: 1px;
-  background: linear-gradient(90deg, var(--line-strong), var(--line));
-}
-@media (max-width: 900px) {
-  .process-list li > span::after { margin-top: 12px; }
-}
 .process-list h3 { margin-bottom: 10px; font-size: clamp(1.5rem, 2vw, 1.875rem); }
 @media (min-width: 901px) {
   .process-layout { gap: 56px; }
   .process-layout .section-head { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; }
   .process-layout h2 + p { margin: 0 0 6px; justify-self: end; max-width: 29ch; }
-  .process-list { grid-template-columns: repeat(3, 1fr); gap: 4vw; }
-  .process-list li { display: block; }
-  .process-list li > span {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    font-size: 3.4rem;
-    margin-bottom: 28px;
-  }
-  .process-list li > span::after { flex: 1; }
   .faq-grid, .contact-panel {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: clamp(48px, 7vw, 104px);
@@ -710,7 +865,25 @@ details[open] > summary .disclosure-icon, summary:hover .disclosure-icon {
 }
 details[open] > summary .icon-vertical { opacity: 0; }
 details[open] > summary, summary:hover { color: var(--gold-hi); }
-.faq-list details p { max-width: 38rem; padding: 0 44px 26px 0; font-size: 1rem; line-height: 1.75; }
+.faq-list details p {
+  position: relative;
+  max-width: 38rem;
+  padding: 0 44px 26px 18px;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.faq-list details p::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 31px 0;
+  width: 1px;
+  background: linear-gradient(var(--gold), var(--line-strong));
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mark-answer { from { transform: scaleY(0); } }
+  .faq-list details[open] p::before { animation: mark-answer .45s var(--ease); }
+}
 /* Animated disclosure where the browser supports it; instant elsewhere. */
 @supports (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {
@@ -742,7 +915,7 @@ details[open] > summary, summary:hover { color: var(--gold-hi); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px clamp(14px, 5vw, 24px);
+  gap: 12px clamp(12px, 4vw, 24px);
   margin-top: 42px;
   padding-top: 36px;
   border-top: 1px solid var(--line);
@@ -750,10 +923,20 @@ details[open] > summary, summary:hover { color: var(--gold-hi); }
 .call-option .eyebrow { margin: 0; }
 .call-option .eyebrow::before { content: none; }
 .call-option .button {
-  min-height: 50px;
-  padding-inline: clamp(14px, 5vw, 28px);
+  position: relative;
+  gap: 10px;
+  padding: 3px clamp(16px, 5vw, 26px) 3px 3px;
   font-size: clamp(1rem, 4.5vw, 1.0625rem);
-  white-space: nowrap;
+  max-width: 100%;
+}
+.voice-orb { flex: none; pointer-events: none; }
+.voice-rings { stroke: rgb(217 185 126 / 35%); }
+.voice-rings circle + circle { stroke: rgb(217 185 126 / 65%); }
+@media (max-width: 350px) {
+  .call-option { column-gap: 8px; }
+  .call-option .eyebrow { font-size: .6875rem; }
+  .call-option .button { gap: 6px; padding-right: 12px; }
+  .voice-orb { width: 48px; height: 48px; }
 }
 .call-option .contact-note { flex-basis: 100%; }
 .inquiry-form {
@@ -890,6 +1073,9 @@ textarea { min-height: 140px; resize: vertical; }
     --space: 64px;
   }
   body { font-size: 1rem; }
+  /* Make room for larger text on narrow screens. */
+  .nav { flex-wrap: wrap; row-gap: 0; }
+  #main, .site-footer { overflow-wrap: anywhere; }
   .wordmark { gap: 10px; }
   .wordmark strong { font-size: 1.625rem; }
   .wordmark span { padding-left: 10px; letter-spacing: .18em; }
@@ -901,8 +1087,7 @@ textarea { min-height: 140px; resize: vertical; }
 @media (max-width: 600px) {
   h1, h2 { font-size: clamp(2.125rem, 9.4vw, 2.65rem); }
   #services-title { font-size: clamp(1.875rem, 8.6vw, 2.625rem); }
-  .process-list li { grid-template-columns: 44px 1fr; gap: 14px; }
-  .process-list li > span { font-size: 1.875rem; }
+  .process-list .step-number { font-size: 1.875rem; }
   .faq-list summary { min-height: 72px; gap: 12px; }
   .faq-list details p { padding-right: 0; }
   .call-option { margin-top: 26px; padding-top: 26px; }
@@ -945,47 +1130,34 @@ textarea { min-height: 140px; resize: vertical; }
   0%, 6% { background-position: 100% 50%, center, var(--reflected-loop); }
   32%, to { background-position: 0% 50%, center, var(--reflected-loop); }
 }
-@keyframes pass-light {
-  from { background-position: 0 0; opacity: 0; }
-  3%, 14% { opacity: 1; }
-  17%, to { background-position: 100% 100%; opacity: 0; }
-}
-@keyframes receive {
-  0%, 23%, to { box-shadow: none; }
-  6% { box-shadow: 0 0 0 4px #f9cd811a, 0 0 18px 3px #ffbf6066; }
-}
-@keyframes deliver {
-  from { transform: scaleX(.06); background: var(--gold-hi); }
-  55% { background: var(--gold); }
-}
-@keyframes glimmer {
-  40% { transform: rotate(135deg) scale(1.6); box-shadow: 0 0 7px #ffd483; background: white; }
-  to { transform: rotate(225deg); }
-}
-@keyframes approve { from { stroke-dashoffset: 1; } }
-@keyframes ripple {
-  from { opacity: .9; transform: scale(.95); }
-  to { opacity: 0; transform: scale(1.6); }
-}
 @keyframes arch-light {
-  from { background-position: 0 0; opacity: 0; }
+  from { transform: translateY(12px); opacity: 0; }
   55% { opacity: 1; }
 }
-@keyframes rule { from { transform: scaleX(0); } }
-@keyframes brighten { from { color: #bb895e; } }
 @keyframes aura { to { transform: translate(14%, 8%); } }
-@keyframes halo {
-  from, 42%, to { opacity: 0; transform: scale(1.09, 1.38); }
-  3% { opacity: .64; transform: scale(1); }
-}
+@keyframes voice-breathe { to { transform: scale(1.1); } }
+@keyframes voice-ring { to { opacity: .72; transform: scale(1.08); } }
+@keyframes voice-note { from { transform: scaleY(.45); } }
+@keyframes voice-accent { to { transform: scaleY(1.18); } }
 @keyframes sheen {
-  from, 5% { background-position: 100% 50%, center; }
-  27%, to { background-position: 0% 50%, center; }
+  from, 5% { transform: translateX(-100%); }
+  27%, to { transform: translateX(100%); }
 }
 @keyframes arrive { from { opacity: .65; transform: translateY(8px); } }
 @media (prefers-reduced-motion: no-preference) {
   .hero.is-lit .light-loop { animation: breathe 12s ease-in-out infinite alternate; }
   .hero-stage.is-lit h1 span { animation: reflect-loop 7.6s ease-in-out infinite; }
+  .showroom svg {
+    rotate: calc(-7deg + 7deg * var(--open, 1));
+    translate: 0 calc(24px - 24px * var(--open, 1));
+  }
+  .hero.is-lit .showroom svg { transition: rotate .4s, translate .4s; }
+  .fan-halo {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 27% 85% at 50% 70%, rgb(253 198 109 / 26%), transparent);
+    opacity: var(--open, 1);
+  }
   .hero.is-lit .showroom use,
   .hero.is-lit .showroom::before,
   .hero.is-lit .showroom::after {
@@ -994,62 +1166,6 @@ textarea { min-height: 140px; resize: vertical; }
   .hero.is-lit .fan-jewel {
     filter: drop-shadow(0 0 6px rgb(255 187 91 / calc(var(--open) * var(--open) * .95)));
     transition: filter .45s;
-  }
-
-  /* Both legs use the same period. Each point crosses its line in the first
-     17% of its cycle, meeting the next symbol just as that symbol lights up. */
-  .workflow-cards.is-lit :is(.incoming, .prepared) .workflow-symbol::after {
-    content: '';
-    pointer-events: none;
-    margin: -12px;
-    min-width: 25px;
-    min-height: 25px;
-    background: radial-gradient(circle closest-side, #fff9dd 16%, #ffda8d 22%, #ffc56666 34%, transparent) no-repeat 0 0 / 25px 25px;
-    opacity: 0;
-    animation: pass-light 7s ease-in-out .25s infinite;
-  }
-  .workflow-cards.is-lit .prepared .workflow-symbol::after { animation-delay: 1.65s; }
-  .workflow-cards.is-lit .workflow-symbol { animation: receive 7s ease-out infinite; }
-  .workflow-cards.is-lit .prepared .workflow-symbol { animation-delay: 1.28s; }
-  .workflow-cards.is-lit .approved .workflow-symbol { animation-delay: 2.68s; }
-  .workflow-card.is-active .workflow-symbol { border-color: var(--gold-hi); }
-  .workflow-card.is-active .workflow-label { color: var(--gold-hi); }
-  .incoming.is-active .document-lines i {
-    transform-origin: left;
-    animation: deliver 1s var(--ease);
-  }
-  .incoming.is-active .document-lines i + i { animation-delay: .16s; }
-  .prepared.is-active .draft-pair span::before { animation: glimmer 1s var(--ease); }
-  .prepared.is-active .draft-pair span + span::before { animation-delay: .16s; }
-  .approved.is-active .workflow-symbol { position: relative; }
-  .approved.is-active path { stroke-dasharray: 1; animation: approve .68s ease-out; }
-  .approved.is-active .workflow-symbol::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border: 1px solid var(--gold-hi);
-    border-radius: 50%;
-    animation: ripple 1s ease-out both;
-  }
-  @supports (mask-composite: exclude) {
-    .workflow-cards.is-lit::before {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      padding: 1px;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(240px circle at var(--spot-x, 20%) var(--spot-y, 0%), #ffe7b7, transparent);
-      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-      mask-composite: exclude;
-    }
-    @media (hover: none) {
-      .workflow-cards.is-lit::before {
-        background: linear-gradient(115deg, transparent 40%, #ffdfa5ba, transparent 60%) 0 50% / 250% 100%;
-        animation: rim 7s ease-in-out infinite alternate;
-      }
-      @keyframes rim { to { background-position: 100% 50%; } }
-    }
   }
 
   /* Keep the text steady while the cutouts lift clear of the arches. */
@@ -1066,7 +1182,6 @@ textarea { min-height: 140px; resize: vertical; }
   .services .is-active .exhibit::after { opacity: 1; }
   .services.is-lit .exhibit { transition: transform .55s var(--ease); }
   .services.is-lit .artifact { transition: transform .6s var(--ease); }
-  .services .card.is-active { border-color: var(--line-strong); }
   .card.is-active .exhibit {
     transform: perspective(720px) rotateX(calc(var(--y, 0) * -4deg)) rotateY(calc(var(--x, 0) * 4deg));
   }
@@ -1074,18 +1189,6 @@ textarea { min-height: 140px; resize: vertical; }
     transform: translate(calc(var(--x, 0) * 8px), calc(var(--y, 0) * 6px - 6px)) scale(1.04);
   }
 
-  .process-list li.is-lit > span {
-    color: var(--gold-hi);
-    animation: brighten 1.1s ease-out both;
-  }
-  .process-list li.is-lit > span::after {
-    transform-origin: left;
-    animation: rule .95s var(--ease) both;
-  }
-  @media (min-width: 901px) {
-    .process-list li.is-lit:nth-child(2) > span, .process-list li.is-lit:nth-child(2) > span::after { animation-delay: .18s; }
-    .process-list li.is-lit:nth-child(3) > span, .process-list li.is-lit:nth-child(3) > span::after { animation-delay: .36s; }
-  }
   .consultation-section.is-lit { isolation: isolate; overflow: clip; }
   .consultation-section.is-lit::before {
     content: '';
@@ -1097,18 +1200,41 @@ textarea { min-height: 140px; resize: vertical; }
                 radial-gradient(ellipse 34% 45% at 79% 76%, #ad467c2e, transparent);
     animation: aura 18s ease-in-out infinite alternate;
   }
-  .call-option.is-lit .button { position: relative; }
-  .call-option.is-lit .button::after {
+  .call-option.is-lit .button::before {
     content: '';
     position: absolute;
     pointer-events: none;
-    inset: -1px;
-    border: 1px solid var(--gold);
-    border-radius: inherit;
-    animation: halo 5.5s ease-out infinite;
+    inset: -14px auto -14px -14px;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgb(244 205 137 / 22%), transparent 70%);
+    opacity: 0;
+    transition: opacity .35s;
   }
-  .inquiry-form .button.is-lit:enabled {
-    background: linear-gradient(110deg, transparent 40%, #fff8dbcf, transparent 60%) 100% 50% / 250% 100%, var(--foil);
+  .call-option:is(:hover, :focus-within) .button::before { opacity: 1; }
+  .call-option:not(.is-lit) .voice-rings { transition: none; }
+  .call-option.is-lit .voice-rings { transition: transform .38s var(--ease); }
+  .call-option.is-lit:is(:hover, :focus-within) .voice-rings { transform: scale(1.04); }
+  .voice-orb { animation: voice-breathe 2.9s ease-in-out infinite alternate paused; }
+  .call-option.is-lit .voice-orb { animation-play-state: running; }
+  .voice-orb :is(circle, g, path) { transform-origin: center; }
+  .voice-rings circle { animation: voice-ring 2.9s ease-in-out infinite alternate; }
+  .voice-rings circle + circle { animation-delay: -1.5s; }
+  .voice-orb path { animation: voice-note 1.1s ease-in-out infinite alternate; }
+  .voice-orb path:nth-child(2) { animation-delay: -.65s; }
+  .voice-orb path:nth-child(3) { animation-delay: -1.5s; }
+  .voice-orb path:nth-child(4) { animation-delay: -.3s; }
+  .voice-orb path:nth-child(5) { animation-delay: -1.2s; }
+  /* Add a quicker beat without restarting or retiming the five individual bars. */
+  .voice-bars { animation: voice-accent .45s ease-in-out infinite alternate paused; }
+  .call-option.is-lit:is(:hover, :focus-within) .voice-bars { animation-play-state: running; }
+  .call-option:not(.is-lit) .voice-orb :is(circle, path) { animation-play-state: paused; }
+  .inquiry-form .button { position: relative; isolation: isolate; overflow: clip; }
+  .inquiry-form .button.is-lit:enabled::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, #fff8dbcf, transparent 70%);
     animation: sheen 7s ease-in-out infinite;
   }
   .nav-links.is-open { animation: arrive .32s var(--ease); }

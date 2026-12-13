@@ -6,17 +6,17 @@
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const hero = document.querySelector('.hero');
   const stage = hero.querySelector('.hero-stage');
+  const backdrop = hero.querySelector('.hero-backdrop');
   const lettering = stage.querySelector('h1 span');
   const fan = hero.querySelector('.showroom');
   const services = document.querySelector('.services');
   const cards = [...services.querySelectorAll('.card')];
-  const steps = [...document.querySelectorAll('.workflow-card')];
   const surfaces = document.querySelectorAll('[data-spotlight]');
   const scenes = document.querySelectorAll(
-    '.hero, .hero-stage, .workflow-cards, .services, .exhibit, .process-list li, .consultation-section, .call-option, .inquiry-form .button'
+    '.hero, .hero-stage, .workflow-cards, .services, .exhibit, #how, .consultation-section, .call-option, .inquiry-form .button'
   );
   let running = false;
-  let frame, tapTimer;
+  let frame;
   const clamp = value => Math.min(1, Math.max(0, value));
 
   // Use the poster's 1440 × 960 coordinates and the same cover crop, including
@@ -63,7 +63,7 @@
     if (visible) {
       ctx = ctx || dust.getContext('2d');
       if (!ctx) return;
-      hero.querySelector('.hero-backdrop').append(dust);
+      backdrop.append(dust);
       dustFrame = requestAnimationFrame(paintDust);
     } else dust.remove();
   }
@@ -83,6 +83,10 @@
 
   function updateScroll() {
     frame = null;
+    if (active) {
+      box = active.getBoundingClientRect();
+      move(point);
+    }
     if (hero.classList.contains('is-lit')) updateHero();
     if (!pointer.matches && services.classList.contains('is-lit')) {
       // In a single column, light the exhibit nearest the middle of the screen.
@@ -110,71 +114,71 @@
     if (!running) return;
     for (const { target, isIntersecting, intersectionRatio } of entries) {
       // The last strip of the hero fades to solid ink underneath the workflow.
-      const threshold = target === hero ? .08 : target.matches('.workflow-cards, .exhibit, .process-list li') ? .4 : 0;
+      const threshold = target === hero ? .08 : target.matches('.exhibit') ? .4 : 0;
       const visible = isIntersecting && intersectionRatio >= threshold;
       if (target.classList.contains('is-lit') === visible) continue;
       target.classList.toggle('is-lit', visible);
       if (target === hero) showDust(visible);
       if (target === services && !visible) highlight(cards, null);
-      if (target.matches('.workflow-cards') && !visible) highlight(steps, null);
     }
     scheduleScroll();
   }, { rootMargin: '-68px 0px 0px', threshold: [0, .08, .4] });
 
-  // These are visual accents on illustrations, with no change to tab order or scrolling.
-  for (const group of [cards, steps]) {
-    for (const item of group) {
-      item.addEventListener('pointerenter', event => {
-        if (running && pointer.matches && event.pointerType !== 'touch') highlight(group, item);
-      });
-      item.addEventListener('pointerleave', event => {
-        if (event.pointerType !== 'touch') item.classList.remove('is-active');
-      });
-      item.addEventListener('pointerup', event => {
-        if (!running || event.pointerType !== 'touch') return;
-        highlight(group, item);
-        if (group === steps) {
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => highlight(steps, null), 2200);
-        }
-      });
+  // Read geometry on entry and scroll/resize only. Paint the most recent point.
+  let active, box, point, paint, tracking;
+  function move(event) {
+    if (event.pointerType === 'touch') return;
+    if (!active) {
+      active = event.currentTarget;
+      box = active.getBoundingClientRect();
+      active.classList.add('is-active');
+    }
+    point = event;
+    if (paint) return;
+    paint = requestAnimationFrame(() => {
+      paint = null;
+      const x = point.clientX - box.left, y = point.clientY - box.top;
+      active.style.setProperty('--mx', x + 'px');
+      active.style.setProperty('--my', y + 'px');
+      if (active === stage) {
+        backdrop.style.setProperty('--drift', (16 - 32 * x / box.width) + 'px');
+        breezeX = 22 * (x / box.width - .5);
+        breezeY = 22 * (y / box.height - .5);
+      } else if (active.matches('.card, .nav-contact, .button')) {
+        active.style.setProperty('--x', (2 * x / box.width - 1).toFixed(2));
+        active.style.setProperty('--y', (2 * y / box.height - 1).toFixed(2));
+      }
+    });
+  }
+  function leave() {
+    cancelAnimationFrame(paint);
+    active?.classList.remove('is-active');
+    if (active === stage) backdrop.style.removeProperty('--drift');
+    active = point = paint = null;
+    breezeX = breezeY = 0;
+  }
+  function syncPointer() {
+    tracking?.abort();
+    leave();
+    highlight(cards, null);
+    if (!running || !pointer.matches) return;
+    tracking = new AbortController();
+    const options = { passive: true, signal: tracking.signal };
+    for (const surface of surfaces) {
+      surface.addEventListener('pointerenter', move, options);
+      surface.addEventListener('pointermove', move, options);
+      surface.addEventListener('pointerleave', leave, options);
+      surface.addEventListener('pointercancel', leave, options);
     }
   }
 
-  const resetLights = [];
-  for (const surface of surfaces) {
-    let paint;
-    surface.addEventListener('pointermove', event => {
-      if (!running || !pointer.matches || event.pointerType === 'touch' || paint) return;
-      paint = requestAnimationFrame(() => {
-        paint = null;
-        const box = surface.getBoundingClientRect();
-        const x = event.clientX - box.left, y = event.clientY - box.top;
-        surface.style.setProperty('--spot-x', x + 'px');
-        surface.style.setProperty('--spot-y', y + 'px');
-        if (surface === stage) {
-          breezeX = 22 * (x / box.width - .5);
-          breezeY = 22 * (y / box.height - .5);
-        } else if (surface.matches('.card')) {
-          surface.style.setProperty('--x', (2 * x / box.width - 1).toFixed(2));
-          surface.style.setProperty('--y', (2 * y / box.height - 1).toFixed(2));
-        }
-      });
-    }, { passive: true });
-    function reset() {
-      cancelAnimationFrame(paint);
-      paint = null;
-      for (const name of ['--spot-x', '--spot-y', '--x', '--y']) surface.style.removeProperty(name);
-      if (surface === stage) breezeX = breezeY = 0;
-    }
-    surface.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'touch') reset();
-    });
-    resetLights.push(reset);
-  }
+  services.addEventListener('click', event => {
+    if (running && !pointer.matches) highlight(cards, event.target.closest('.card'));
+  });
 
   function syncMotion() {
     running = !quiet.matches && !document.hidden;
+    syncPointer();
     if (running) {
       // Set the initial fold before transitions are enabled by the observer.
       updateHero();
@@ -189,10 +193,6 @@
       frame = null;
       showDust(false);
       scenes.forEach(scene => scene.classList.remove('is-lit'));
-      highlight(cards, null);
-      highlight(steps, null);
-      clearTimeout(tapTimer);
-      resetLights.forEach(reset => reset());
       fan.style.removeProperty('--open');
       lettering.style.removeProperty('--reflection');
     }
@@ -200,9 +200,7 @@
 
   quiet.addEventListener('change', syncMotion);
   pointer.addEventListener('change', () => {
-    resetLights.forEach(reset => reset());
-    highlight(cards, null);
-    highlight(steps, null);
+    syncPointer();
     scheduleScroll();
   });
   document.addEventListener('visibilitychange', syncMotion);
