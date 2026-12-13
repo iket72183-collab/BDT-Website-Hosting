@@ -265,6 +265,7 @@ p { color: var(--muted); text-wrap: pretty; }
 
 /* One continuous backdrop for the introduction and the workflow. */
 .hero {
+  --header-edge: calc(env(safe-area-inset-top) + var(--nav-height) + 1px);
   position: relative;
   isolation: isolate;
   background: #230a1e;
@@ -283,8 +284,15 @@ p { color: var(--muted); text-wrap: pretty; }
   object-fit: cover;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Pin the image until the entire workflow passes. The hero clips it at the services boundary. */
-  .hero-backdrop { position: sticky; inset: 0 auto auto; height: 0; }
+  /* Start pinned under the header. Measure the fan's progress against the
+     small viewport even while the browser toolbar is sliding away. */
+  .hero-backdrop {
+    position: sticky;
+    inset: var(--header-edge) auto auto;
+    height: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+  }
   .light-loop { height: 100vh; height: 100lvh; }
   .dust { position: absolute; top: 0; left: 0; }
   /* In portrait, frame both curves while keeping the ribbon rising to the right. */
@@ -301,16 +309,18 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .hero-stage {
   --intro-space: clamp(48px, 8svh, 84px);
+  --hold: clamp(124px, 41vw, 204px);
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: var(--intro-space) clamp(120px, 37vw, 230px);
+  padding-block: var(--intro-space) calc(clamp(120px, 37vw, 230px) + clamp(80px, 22svh, 208px));
+  min-height: 110svh;
 }
-/* Leave a short stretch of space inside the sticky element's containing block. */
+/* Reserve the distance the copy travels inside its container. */
 .hero-stage > .wrap::after {
   content: '';
   display: block;
-  height: clamp(124px, 41vw, 204px);
+  height: var(--travel, var(--hold));
 }
 .hero-stage::after {
   content: '';
@@ -321,12 +331,29 @@ p { color: var(--muted); text-wrap: pretty; }
   pointer-events: none;
 }
 .hero-copy { position: relative; isolation: isolate; text-align: center; }
+@keyframes release-copy { to { transform: translateY(var(--travel)); } }
+@keyframes lift-loop { to { transform: translateY(calc(-1 * var(--header-edge))); } }
 @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
-  /* Keep the headline over the loop for a little more of the scroll. */
-  .hero-stage > .wrap::after { margin-top: clamp(32px, 5svh, 56px); }
+  .hero-stage { --travel: calc(var(--hold) + clamp(32px, 5svh, 56px)); }
   .hero-copy {
     position: sticky;
-    top: calc(env(safe-area-inset-top) + var(--nav-height) + 1px + var(--intro-space));
+    top: calc(var(--header-edge) + var(--intro-space));
+  }
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 1px) {
+    /* Offset the page's movement at first, then ease into normal scrolling.
+       Both layers follow the same native scroll in either direction. */
+    .hero-copy {
+      position: relative;
+      top: auto;
+      animation: release-copy cubic-bezier(.333, .667, .667, 1) both;
+      animation-timeline: scroll(root);
+      animation-range: 0px calc(2 * var(--travel));
+    }
+    .hero-backdrop {
+      animation: lift-loop ease-out both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 80svh;
+    }
   }
 }
 @media (max-width: 760px) {
@@ -380,9 +407,10 @@ p { color: var(--muted); text-wrap: pretty; }
 @media (min-width: 761px) {
   .hero-stage {
     --intro-space: min(11vw, 172px);
-    padding-bottom: min(9vw, 138px);
+    --hold: min(15.5vw, 212px);
+    padding-bottom: calc(min(9vw, 138px) + clamp(48px, 12svh, 144px));
+    min-height: min(100svh, 1100px);
   }
-  .hero-stage > .wrap::after { height: min(15.5vw, 212px); }
   .light-loop { width: 114%; max-width: none; margin-left: -7%; object-position: center 24%; }
   .hero-stage::after {
     background: linear-gradient(94deg, rgb(10 6 11 / 68%), rgb(29 8 25 / 80%) 24%, rgb(13 6 14 / 80%) 44%, transparent 66%);
@@ -445,7 +473,7 @@ p { color: var(--muted); text-wrap: pretty; }
   --angle: 0deg;
   transform: rotate(calc(var(--angle) * (.4 + .6 * var(--open, 1))));
 }
-.workflow-grid { display: grid; gap: 26px; }
+.workflow-grid { display: grid; gap: clamp(36px, 5.5svh, 52px); }
 .workflow-heading { text-align: center; }
 .art-kicker { justify-content: center; }
 .art-title {
@@ -607,7 +635,6 @@ p { color: var(--muted); text-wrap: pretty; }
   .steps > :is(:hover, :has(+ :hover)) .track::before { opacity: .55; }
 }
 @media (min-width: 761px) {
-  .workflow-grid { gap: 34px; }
   .art-title { font-size: clamp(2.8rem, 4.65vw, 4.5rem); }
   .art-title br { display: none; }
   .steps {
@@ -1151,21 +1178,14 @@ textarea { min-height: 140px; resize: vertical; }
     rotate: calc(-7deg + 7deg * var(--open, 1));
     translate: 0 calc(24px - 24px * var(--open, 1));
   }
-  .hero.is-lit .showroom svg { transition: rotate .4s, translate .4s; }
   .fan-halo {
     position: absolute;
     inset: 0;
     background: radial-gradient(ellipse 27% 85% at 50% 70%, rgb(253 198 109 / 26%), transparent);
     opacity: var(--open, 1);
   }
-  .hero.is-lit .showroom use,
-  .hero.is-lit .showroom::before,
-  .hero.is-lit .showroom::after {
-    transition: transform .28s ease-out;
-  }
   .hero.is-lit .fan-jewel {
     filter: drop-shadow(0 0 6px rgb(255 187 91 / calc(var(--open) * var(--open) * .95)));
-    transition: filter .45s;
   }
 
   /* Keep the text steady while the cutouts lift clear of the arches. */
