@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="./assets/site.css?v=20261213-taps" />
+  <link rel="stylesheet" href="./assets/site.css?v=20261213-stage" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -66,10 +66,10 @@
       </button>
 
       <div class="nav-links" id="primary-menu">
+        <a href="./index.html#products">Products</a>
         <a href="./index.html#about">About</a>
         <a href="./index.html#services">Services</a>
-        <a href="./index.html#products">Products</a>
-        <a href="./add-me/">Add Me</a>
+        <a href="./index.html#apps">Apps</a>
         <a href="./contact.html" aria-current="page">Contact</a>
 
         <div class="social-drawer-wrap">
@@ -153,7 +153,19 @@
 
         <div class="contact-direct">
           <p class="direct-label">Call BDT</p>
-          <a class="button button-secondary phone-button" href="tel:+13465252961">+1 (346) 525-2961</a>
+          <a class="button phone-button" href="tel:+13465252961">
+            <svg class="voice-orb" aria-hidden="true" focusable="false" width="52" height="52" viewBox="0 0 52 52" fill="none">
+              <g class="voice-rings">
+                <circle cx="26" cy="26" r="22.5"/>
+                <circle cx="26" cy="26" r="17.5"/>
+              </g>
+              <g class="voice-bars" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <path d="M16 23v6"/><path d="M21 19v14"/><path d="M26 16v20"/><path d="M31 20v12"/><path d="M36 23v6"/>
+              </g>
+              <circle cx="26" cy="26" r="2.35" fill="currentColor"/>
+            </svg>
+            +1 (346) 525-2961
+          </a>
           <p class="melody-note">Answered by Melody, our AI assistant.</p>
         </div>
       </div>
@@ -221,6 +233,6 @@
   </footer>
 
   <script src="./assets/form-handler.js?v=20261121-noir" defer></script>
-  <script src="./assets/site.js?v=20261121-noir" defer></script>
+  <script src="./assets/site.js?v=20261213-stage" defer></script>
 </body>
 </html>
