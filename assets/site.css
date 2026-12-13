@@ -219,15 +219,6 @@ p {
   flex: none;
 }
 
-.eyebrow-centered::after {
-  content: "";
-  width: 24px;
-  height: 1px;
-  background: var(--gold);
-  opacity: 0.72;
-  flex: none;
-}
-
 /* ── Buttons & Editorial Links ──────────────────────────────────────────── */
 .button {
   position: relative;
@@ -743,8 +734,8 @@ p {
   overflow: clip;
   display: grid;
   align-items: center;
-  min-height: clamp(640px, calc(94svh - var(--header-offset)), 860px);
-  padding-block: clamp(48px, 6svh, 76px) clamp(64px, 9svh, 94px);
+  min-height: calc(100svh - var(--header-offset));
+  padding-block: clamp(28px, 5svh, 72px);
   background: #070509;
 }
 
@@ -759,7 +750,7 @@ p {
 .hero-light img {
   width: 100%;
   height: 100%;
-  opacity: .92;
+  opacity: .73;
 }
 
 /* Shade the type while keeping the gold folds bright at the edges. */
@@ -768,8 +759,8 @@ p {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 45% 72% at 50% 50%, #170d16a3 0%, #08050a4d 70%, transparent),
-    linear-gradient(transparent 65%, #0b090d33 88%, var(--bg-alt));
+    radial-gradient(ellipse 58% 80% at 50% 46%, #100c1199 52%, transparent),
+    linear-gradient(transparent 70%, #0b090d33 88%, var(--bg-alt));
 }
 
 .hero-inner {
@@ -779,22 +770,29 @@ p {
   text-align: center;
 }
 
+/* Frame the full silver lockup inside the JPEG's black margins. */
 .hero-crest {
-  width: clamp(168px, 17vw, 240px);
-  margin-bottom: clamp(20px, 3svh, 34px);
+  position: relative;
+  width: min(93vw, 72svh, 760px);
+  aspect-ratio: 2;
+  margin-bottom: clamp(24px, 4.25svh, 56px);
   mix-blend-mode: screen;
   overflow: hidden;
 }
 
 .hero-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 116%;
+  max-width: none;
+  transform: translate(-49.3%, -48.4%);
   filter: contrast(1.12);
-  width: 100%;
-  transform: scale(1.12);
 }
 
 .hero-mission {
-  font-size: clamp(2.35rem, 5.15vw, 5.1rem);
-  line-height: 1.06;
+  font-size: clamp(2.35rem, min(7.35vw, 8.15svh), 5.5rem);
+  line-height: 1.09;
   letter-spacing: -.035em;
 }
 
@@ -826,67 +824,87 @@ p {
 }
 
 .hero-lede {
-  max-width: 50ch;
-  margin: clamp(14px, 2.5svh, 26px) 0 clamp(22px, 3.8svh, 42px);
-  font-size: clamp(1rem, 1.27vw, 1.18rem);
-  line-height: 1.65;
-  color: #ded6d6;
+  font-size: clamp(1.15rem, min(3vw, 2.9svh), 1.65rem);
+  line-height: 1.45;
+  letter-spacing: -.02em;
+  color: var(--ink);
   text-wrap: balance;
+}
+
+.hero-lede span {
+  display: block;
+}
+
+.hero-divider {
+  position: relative;
+  width: 100px;
+  height: 1px;
+  margin: clamp(16px, 2.65svh, 30px) auto;
+  background: linear-gradient(90deg, transparent, var(--gold) 48% 52%, transparent);
+  font-size: 0;
+}
+
+.hero-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--gold);
 }
 
 .hero-actions {
   display: flex;
-  gap: 14px;
+  gap: 12px clamp(20px, 5vw, 52px);
+  margin-top: clamp(16px, 3.5svh, 36px);
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.hero-actions .button {
-  min-height: 54px;
-  padding-inline: 26px;
-  letter-spacing: .115em;
+.hero-actions .text-link {
+  min-height: 46px;
+  gap: 6px;
+  font-size: clamp(.9375rem, 1.2vw, 1.125rem);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-hi);
 }
 
-.hero-actions .button-secondary {
-  background: #0b080bae;
-  border-color: #dcb87f99;
-}
-
-@media (max-width: 760px) {
-  .hero {
-    min-height: calc(100svh - var(--header-offset));
-    padding-block: clamp(30px, 6svh, 56px) clamp(50px, 9svh, 90px);
-  }
-
+@media (max-width: 960px) {
   .hero-light img {
-    opacity: .75;
+    opacity: .58;
   }
 
   .hero-light::after {
     background:
-      linear-gradient(transparent 3%, #0905097a 32% 68%, transparent 88%),
-      radial-gradient(ellipse at center, #1c111880, transparent 72%);
+      linear-gradient(transparent, #08050ac4 24% 74%, transparent),
+      radial-gradient(ellipse at center, #150f18b0, transparent 90%);
   }
+}
 
+@media (max-width: 760px) {
   .hero-crest {
-    width: clamp(142px, 21svh, 190px);
-    margin-bottom: clamp(14px, 2.7svh, 26px);
+    margin-bottom: clamp(32px, 6svh, 56px);
   }
 
   .hero-mission {
-    font-size: clamp(1.83rem, 9.55vw, 3.15rem);
+    font-size: clamp(2rem, 10.5vw, 3.5rem);
   }
 
-  .hero-inner > .eyebrow {
-    font-size: clamp(.57rem, 2.7vw, .7rem);
-    margin-bottom: 14px;
-    gap: 9px;
+  .hero-mission-accent {
+    font-size: clamp(1.5rem, 7.64vw, 1.05em);
+    line-height: 1.2;
+    padding-top: .14em;
   }
 
   .hero-lede {
-    max-width: 36ch;
-    line-height: 1.55;
+    font-size: clamp(1.14rem, 5.35vw, 1.5rem);
+    line-height: 1.42;
   }
+
+  .hero-divider { margin-block: clamp(19px, 3.5svh, 30px); }
 }
 
 @container (aspect-ratio < 1) {
@@ -899,41 +917,23 @@ p {
   }
 }
 
-@media (max-width: 540px) {
-  .hero-actions {
-    width: min(100%, 308px);
-    gap: 12px;
-  }
-
-  .hero-actions .button {
-    width: 100%;
-    padding-inline: 12px;
-    min-height: 50px;
-  }
+@media (max-height: 760px) {
+  .hero { padding-block: 26px; }
+  .hero-crest { margin-bottom: clamp(18px, 3.5svh, 32px); }
+  .hero-actions { margin-top: 17px; }
+  .hero-divider { margin-block: 18px; }
 }
 
-@media (max-height: 620px) and (max-width: 540px) {
-  .hero { padding-block: 24px 36px; }
-  .hero-crest { width: 126px; }
-  .hero-lede { margin-block: 12px 18px; }
-}
-
-/* The header already carries the logo on short landscape screens. */
 @media (min-width: 541px) and (max-height: 540px) {
-  .hero {
-    min-height: calc(100svh - var(--header-offset));
-    padding-block: 20px 26px;
-  }
-
-  .hero-crest { display: none; }
-  .hero-inner > .eyebrow { margin-bottom: 10px; }
-  .hero-mission { font-size: clamp(1.875rem, 5vw, 2.75rem); }
-  .hero-lede { margin-block: 12px 18px; line-height: 1.45; }
-  .hero-actions .button { min-height: 46px; }
-}
-
-@media (min-width: 541px) and (max-height: 350px) {
-  .hero-inner > .eyebrow { display: none; }
+  .hero { padding-block: 3svh; }
+  .hero-crest { width: 62svh; margin-bottom: 14px; }
+  .hero-mission { font-size: clamp(1.4rem, 4.1vw, 2.3rem); }
+  .hero-line, .hero-mission-accent { display: inline-block; }
+  .hero-mission-accent { font-size: 1.07em; padding-top: 0; line-height: 1.09; }
+  .hero-lede { font-size: clamp(1rem, 2.4vw, 1.125rem); }
+  .hero-lede span:not(.hero-divider) { display: inline; }
+  .hero-divider { margin-block: 12px; }
+  .hero-actions { margin-top: 10px; }
 }
 
 @keyframes hero-rise {
@@ -958,14 +958,6 @@ p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-crest, .hero-inner > .eyebrow, .hero-mission, .hero-lede, .hero-actions {
-    animation: hero-rise 740ms var(--ease) backwards;
-  }
-
-  .hero-mission { animation-delay: 70ms; }
-  .hero-lede { animation-delay: 140ms; }
-  .hero-actions { animation-delay: 210ms; }
-
   .hero-mission-accent {
     animation: gold-reflection 6s ease-in-out infinite alternate paused;
   }
