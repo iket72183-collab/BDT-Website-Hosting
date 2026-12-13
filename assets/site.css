@@ -78,7 +78,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  -webkit-tap-highlight-color: rgba(217, 183, 126, 0.14);
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Subtle leather-grain tooth matching /connect/ */
@@ -298,9 +298,12 @@ p {
 
   .button-secondary:hover {
     border-color: var(--gold);
-    background: rgba(217, 183, 126, 0.08);
     color: var(--gold-hi);
     transform: translateY(-1px);
+  }
+
+  button.button-secondary:hover {
+    background: rgba(217, 183, 126, 0.08);
   }
 }
 
@@ -333,13 +336,15 @@ p {
   transition: transform 280ms var(--ease);
 }
 
-.text-link:hover {
-  color: var(--gold-hi);
-  border-color: var(--gold-hi);
-}
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: var(--gold-hi);
+    border-color: var(--gold-hi);
+  }
 
-.text-link:hover .arrow {
-  transform: translateX(4px);
+  .text-link:hover .arrow {
+    transform: translateX(4px);
+  }
 }
 
 /* ── Sticky Header & Scroll Progress Hairline ───────────────────────────── */
@@ -474,18 +479,26 @@ p {
   transition: transform 280ms var(--ease);
 }
 
-.nav-links > a:hover,
 .nav-links > a:focus-visible,
 .nav-links > a.is-active,
 .nav-links > a[aria-current] {
   color: var(--ink);
 }
 
-.nav-links > a:hover::after,
 .nav-links > a:focus-visible::after,
 .nav-links > a.is-active::after,
 .nav-links > a[aria-current]::after {
   transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-links > a:hover {
+    color: var(--ink);
+  }
+
+  .nav-links > a:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* Desktop Follow drawer (uses [hidden] so it never ghosts behind content) */
@@ -579,13 +592,17 @@ p {
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: background 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
 }
 
-.menu-socials a:hover,
 .menu-socials a:focus-visible {
-  background: rgba(217, 183, 126, 0.1);
   color: var(--gold-hi);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-socials a:hover {
+    color: var(--gold-hi);
+  }
 }
 
 .social-icon {
@@ -1000,17 +1017,19 @@ p {
   transition: border-color 260ms ease;
 }
 
-.product-media-link:hover {
-  border-color: var(--rule-strong);
-}
-
 .product-media-link img {
   width: 100%;
   transition: transform 550ms var(--ease);
 }
 
-.product-media-link:hover img {
-  transform: scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+  .product-media-link:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .product-media-link:hover img {
+    transform: scale(1.02);
+  }
 }
 
 .flagship-body h3,
@@ -1452,9 +1471,11 @@ p {
   transition: border-color 200ms ease, color 200ms ease;
 }
 
-.support-header a:hover,
-.legal-page a:hover {
-  border-color: var(--gold-hi);
+@media (hover: hover) and (pointer: fine) {
+  .support-header a:hover,
+  .legal-page a:hover {
+    border-color: var(--gold-hi);
+  }
 }
 
 .support-faq h2 {
@@ -1618,8 +1639,10 @@ p {
   transition: color 200ms ease;
 }
 
-.footer-links a:hover {
-  color: var(--gold-hi);
+@media (hover: hover) and (pointer: fine) {
+  .footer-links a:hover {
+    color: var(--gold-hi);
+  }
 }
 
 .footer-bottom {
