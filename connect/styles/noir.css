@@ -50,7 +50,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button, summary { cursor: pointer; }
-.menu-toggle, .faq-list summary { -webkit-tap-highlight-color: transparent; }
+.wordmark, .menu-toggle, .faq-list summary { -webkit-tap-highlight-color: transparent; }
 img, svg { max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 {
