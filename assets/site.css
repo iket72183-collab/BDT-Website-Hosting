@@ -21,6 +21,13 @@
 }
 
 @font-face {
+  font-family: "Big Shoulders";
+  src: url("./fonts/big-shoulders-800-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "UnifrakturMaguntia";
   src: url("./fonts/unifrakturmaguntia-latin.woff2") format("woff2");
   font-weight: 400;
@@ -197,25 +204,31 @@ p {
   text-wrap: pretty;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+.eyebrow,
+.direct-label,
+.menu-social-title,
+.contact-form label > span {
   color: var(--gold);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  line-height: 1.45;
+  font: 800 1.0625rem/1.25 "Big Shoulders", "Arial Narrow", var(--sans);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  text-wrap: balance;
 }
 
 .eyebrow::before {
   content: "";
-  width: 24px;
-  height: 1px;
-  background: var(--gold);
-  opacity: 0.72;
+  width: 32px;
+  height: 8px;
+  background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi));
+  clip-path: polygon(0 42%, 75% 42%, 87.5% 0, 100% 50%, 87.5% 100%, 75% 58%, 0 58%);
   flex: none;
 }
 
@@ -573,11 +586,6 @@ p {
   padding: 2px 8px 10px;
   margin-bottom: 6px;
   border-bottom: 1px solid var(--rule);
-  color: var(--gold);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
 }
 
 .menu-socials a {
@@ -1590,11 +1598,6 @@ html:has(.crew-view[open]) { overflow: hidden; }
 
 .direct-label {
   margin-bottom: 12px;
-  color: var(--gold);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
 }
 
 /* Melody's call control mirrors the rings and voice bars on BDT Connect. */
@@ -1658,14 +1661,6 @@ html:has(.crew-view[open]) { overflow: hidden; }
 .contact-form label {
   display: grid;
   gap: 8px;
-}
-
-.contact-form label > span {
-  color: var(--gold);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
 }
 
 .contact-form input,
@@ -1856,7 +1851,7 @@ html:has(.crew-view[open]) { overflow: hidden; }
   margin-bottom: 12px;
 }
 
-.legal-page p {
+.legal-page p:not(.eyebrow) {
   font-size: 1.04rem;
   line-height: 1.78;
 }

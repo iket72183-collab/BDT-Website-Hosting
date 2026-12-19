@@ -10,6 +10,12 @@
   font-weight: 400 900;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Big Shoulders';
+  src: url('../../assets/fonts/big-shoulders-800-latin.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
 
 /* BDT Connect — landing page, legal pages and 404 only. */
 :root {
@@ -79,21 +85,21 @@ p { color: var(--muted); text-wrap: pretty; }
 .eyebrow, .art-kicker, .workflow-label {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   color: var(--gold);
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .16em;
-  line-height: 1.55;
+  font: 800 clamp(1.25rem, 1.125rem + .5vw, 1.5rem)/1.25 'Big Shoulders', 'Arial Narrow', var(--body);
+  letter-spacing: .07em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
+.workflow-label, .footer-links .eyebrow, .call-option .eyebrow { font-size: 1.0625rem; }
 .eyebrow::before {
   content: '';
-  width: 38px;
-  height: 10px;
+  width: 32px;
+  height: 8px;
   flex: none;
   background: linear-gradient(90deg, #ac7742, var(--gold-hi));
-  clip-path: polygon(0 45%, 74% 45%, 87% 0, 100% 50%, 87% 100%, 74% 55%, 0 55%);
+  clip-path: polygon(0 42%, 75% 42%, 87.5% 0, 100% 50%, 87.5% 100%, 75% 58%, 0 58%);
 }
 .skip {
   position: fixed;
@@ -576,7 +582,7 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .workflow-symbol .icon { width: 21px; height: 21px; }
 .workflow-card:last-child .workflow-symbol { color: #26191c; background: var(--foil); }
-.workflow-label { display: block; margin-bottom: 6px; letter-spacing: .1em; }
+.workflow-label { display: block; margin-bottom: 6px; }
 .workflow-copy strong, .draft-pair {
   display: block;
   font-size: 1.0625rem;
@@ -961,7 +967,6 @@ details[open] > summary, summary:hover { color: var(--gold-hi); }
 .voice-rings circle + circle { stroke: rgb(217 185 126 / 65%); }
 @media (max-width: 350px) {
   .call-option { column-gap: 8px; }
-  .call-option .eyebrow { font-size: .6875rem; }
   .call-option .button { gap: 6px; padding-right: 12px; }
   .voice-orb { width: 48px; height: 48px; }
 }
@@ -1056,7 +1061,8 @@ textarea { min-height: 140px; resize: vertical; }
 .legal { max-width: 760px; padding-block: var(--space); overflow-wrap: anywhere; }
 .legal h1 { margin: 22px 0 30px; }
 .legal h2 { margin: 44px 0 14px; font-size: 1.75rem; letter-spacing: -.01em; text-wrap: pretty; }
-.legal p { margin-block: 14px; line-height: 1.75; }
+.legal p { margin-block: 14px; }
+.legal p:not(.eyebrow) { line-height: 1.75; }
 .legal p strong { color: var(--text); font-weight: 600; }
 .legal .button { margin-top: 14px; }
 
@@ -1109,7 +1115,6 @@ textarea { min-height: 140px; resize: vertical; }
   .menu-toggle { font-size: .875rem; gap: 10px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 16px; padding-bottom: 32px; }
   .footer-grid > :first-child { grid-column: 1 / -1; }
-  .footer-links .eyebrow { letter-spacing: .09em; }
 }
 @media (max-width: 600px) {
   h1, h2 { font-size: clamp(2.125rem, 9.4vw, 2.65rem); }
@@ -1128,6 +1133,7 @@ textarea { min-height: 140px; resize: vertical; }
   .menu-toggle { padding-inline: 12px; }
   .button { padding-inline: 20px; gap: 16px; }
   .optional-fields summary { gap: 6px; }
+  .legal .eyebrow { font-size: 1.125rem; }
   .footer-links .eyebrow { letter-spacing: .035em; }
 }
 
