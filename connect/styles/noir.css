@@ -56,7 +56,9 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button, summary { cursor: pointer; }
-.wordmark, .menu-toggle, .faq-list summary, .call-option .button { -webkit-tap-highlight-color: transparent; }
+.wordmark, .menu-toggle, .faq-list summary, .call-option .button, .site-footer a {
+  -webkit-tap-highlight-color: transparent;
+}
 img, svg { max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 {
@@ -1051,7 +1053,12 @@ textarea { min-height: 140px; resize: vertical; }
 .footer-links .eyebrow::before { content: none; }
 .footer-links a { display: flex; align-items: center; gap: 8px; min-height: 44px; transition: color .25s; }
 .footer-links a .icon { width: 15px; height: 15px; color: var(--gold); transition: transform .3s var(--ease); }
-.footer-links a:hover { color: var(--gold-hi); }
+@media (hover: hover) and (pointer: fine) {
+  .footer-links a:hover { color: var(--gold-hi); }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-links a:hover .icon { transform: translate(2px, -2px); }
+  }
+}
 .copyright {
   padding: 24px 0 calc(24px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
@@ -1264,7 +1271,7 @@ textarea { min-height: 140px; resize: vertical; }
     animation: sheen 7s ease-in-out infinite;
   }
   .nav-links.is-open { animation: arrive .32s var(--ease); }
-  .button:hover .icon, .nav-contact:hover .icon, .footer-links a:hover .icon { transform: translate(2px, -2px); }
+  .button:hover .icon, .nav-contact:hover .icon { transform: translate(2px, -2px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
