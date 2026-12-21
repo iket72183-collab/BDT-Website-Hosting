@@ -1535,11 +1535,16 @@ html:has(.crew-view[open]) { overflow: hidden; }
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
 }
 
-/* Crop only the Catholic Daily poster below its tagline. */
-#catholic-daily .poster-frame img {
-  aspect-ratio: 13 / 20;
+/* Match the margin below the Add Me tagline to the space above the title. */
+.poster-frame img {
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: center top;
+}
+
+/* Keep the Catholic Daily poster cropped below its tagline. */
+#catholic-daily .poster-frame img {
+  aspect-ratio: 13 / 20;
 }
 
 /* ── CONTACT & SUPPORT: Open Hairline Split (Zero Box-in-a-Box) ─────────── */
