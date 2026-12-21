@@ -1535,8 +1535,8 @@ html:has(.crew-view[open]) { overflow: hidden; }
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
 }
 
-/* Show the artwork through its tagline, above the baked-in store badges. */
-.poster-frame img {
+/* Crop only the Catholic Daily poster below its tagline. */
+#catholic-daily .poster-frame img {
   aspect-ratio: 13 / 20;
   object-fit: cover;
   object-position: center top;
