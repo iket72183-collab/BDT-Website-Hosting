@@ -551,6 +551,72 @@ p { color: var(--muted); text-wrap: pretty; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h144v144H0z'/%3E%3C/svg%3E");
 }
 
+/* The ribbon continues from the hero to the consultation. See filament.js. */
+.filament {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  overflow: clip;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 440px at 92% 440px, rgb(82 21 53 / 44%), transparent),
+    radial-gradient(ellipse 44% 480px at 4% 32%, rgb(62 17 52 / 46%), transparent),
+    radial-gradient(ellipse 48% 520px at 82% 51%, rgb(82 21 53 / 40%), transparent),
+    radial-gradient(ellipse 46% 440px at 12% 76%, rgb(62 17 52 / 46%), transparent),
+    radial-gradient(ellipse 60% 420px at 26% 100%, rgb(82 21 53 / 50%), transparent);
+}
+.filament canvas { display: block; max-width: none; will-change: transform; }
+@media (forced-colors: active) { .filament { display: none; } }
+@media print { .filament { display: none; } }
+
+/* It lands on the consultation's top edge: the light runs along the border,
+   then settles on the form. */
+.consultation-section::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 100% at var(--arrival, 50%) 50%, #fff3d4, #e8b878 42%, transparent);
+  transform: scaleX(0);
+  transform-origin: var(--arrival, 50%) 50%;
+  opacity: 0;
+}
+.consultation-section.is-connected::after { transform: none; opacity: 1; }
+.consultation-section.is-connected .inquiry-form {
+  border-color: rgb(239 202 157 / 42%);
+  box-shadow: 0 24px 80px -42px #000, 0 0 70px -18px rgb(241 185 118 / 26%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consultation-section::after { transition: transform 1.1s var(--ease), opacity .3s; }
+  .inquiry-form { transition: border-color 1.1s .35s, box-shadow 1.1s .35s; }
+}
+
+/* The hero's reflection crosses each gold phrase once as it rises. The scroll
+   drives it, so it never loops and reverses with the page. */
+@supports (animation-timeline: view()) and ((background-clip: text) or (-webkit-background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @keyframes glint { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+    main:has(.hero) :is(h2, .art-title) { view-timeline: --phrase block; }
+    main:has(.hero) :is(h2 .gold, .art-title em) {
+      /* One box per phrase, with room for the italic's overhang. Wrapped inline
+         text would be clipped at the end of each line. */
+      display: inline-block;
+      padding: .14em .09em .16em;
+      margin: -.14em -.09em -.16em;
+      background: linear-gradient(105deg, var(--gold) 43%, #fffaf0 50%, var(--gold) 57%) 100% 0 / 320% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glint linear both;
+      animation-timeline: --phrase;
+      animation-range: entry 90% cover 62%;
+    }
+    @media print { main:has(.hero) :is(h2 .gold, .art-title em) { -webkit-text-fill-color: currentColor; } }
+  }
+}
+
 .glass {
   position: relative;
   isolation: isolate;
@@ -1051,6 +1117,14 @@ p { color: var(--muted); text-wrap: pretty; }
   opacity: .22;
   transform: scale(.74);
 }
+/* Marking the sample handled closes the arch. */
+.lead-arch-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset .9s var(--ease), opacity .3s;
+}
+.lead-stage[data-handled="true"] .lead-arch-trace { stroke-dashoffset: 0; opacity: 1; }
 .lead-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
