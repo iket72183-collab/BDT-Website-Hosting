@@ -22,8 +22,8 @@
   <link href="/connect/icon.svg" rel="icon" type="image/svg+xml"/>
   <link as="font" crossorigin="" href="/connect/fonts/playfair-latin.woff2" rel="preload" type="font/woff2"/>
   <link as="font" crossorigin="" href="/connect/fonts/inter-latin.woff2" rel="preload" type="font/woff2"/>
-  <link href="/connect/styles/noir.css?v=20261219-footer" rel="stylesheet"/>
-  <script defer src="/connect/scripts/experience.js?v=20261213-flow"></script>
+  <link href="/connect/styles/noir.css?v=20261223-lead-alerts" rel="stylesheet"/>
+  <script defer src="/connect/scripts/experience.js?v=20261223-lead-alerts"></script>
   <script defer="" src="/assets/form-handler.js?v=20261009"></script>
   <script defer="" src="/connect/scripts/consultation.js?v=20261212-brass">
   </script>
@@ -55,6 +55,9 @@
      <a href="/connect/#service-preview">
       What we do
      </a>
+     <a href="/connect/#lead-alerts">
+      Lead Alerts
+     </a>
      <a href="/connect/#faq">
       FAQ
      </a>
@@ -78,6 +81,10 @@
       <div class="hero-copy">
        <h1 id="hero-title">BDT <span>Connect</span></h1>
        <p class="hero-definition">We help your team plan and set up AI workflows for tasks like sorting inquiries and drafting replies.</p>
+       <div class="demo-notice" role="note">
+        <span class="demo-notice-tag">Live prospect demo</span>
+        <p>BDT Connect is a concept preview, not an active service. <a href="#lead-alerts">Preview Lead Alerts</a></p>
+       </div>
       </div>
      </div>
     </div>
@@ -177,6 +184,135 @@
       <h3>Workflow automation</h3>
       <p>Connect your tools, automate the handoffs, and give your team a process they can run.</p>
      </article>
+    </div>
+   </section>
+   <section aria-labelledby="lead-alerts-title" class="section wrap lead-alerts-section" id="lead-alerts">
+    <div class="lead-alerts-layout">
+     <div class="lead-alerts-copy">
+      <p class="eyebrow">PROPOSED SERVICE · LEAD ALERTS</p>
+      <h2 id="lead-alerts-title">Don’t lose a job because <span class="gold">nobody saw the email.</span></h2>
+      <p>A customer sends photos and asks for an estimate. You’re out on a job. By the time you see the email, they’ve already called someone else.</p>
+      <p>Lead Alerts is designed to flag likely quote requests in one inbox and text you a short summary with a link to the original email. If nobody marks it handled, you get one reminder the next business day. You still decide what to quote, what to say, and when to book.</p>
+      <div class="lead-alerts-actions">
+       <a class="button" href="#connect-contact" data-spotlight>
+        Ask about a pilot
+        <svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
+        <span class="rim" aria-hidden="true"></span>
+       </a>
+       <p class="lead-demo-caption">Concept demo only. No live inbox or SMS is connected.</p>
+      </div>
+     </div>
+     <div class="lead-stage glass" data-spotlight data-stage="inbox" data-handled="false">
+      <div class="lead-stage-bar">
+       <span class="lead-stage-meta">Concept preview · Sample flow</span>
+       <span class="lead-stage-state" data-lead-state-label>Sample: Waiting for review</span>
+      </div>
+      <div class="lead-niche" aria-hidden="true">
+       <svg class="lead-arch-frame" viewBox="0 0 480 170" fill="none" focusable="false">
+        <defs>
+         <linearGradient id="lead-brass-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#c9955d" stop-opacity="0"/>
+          <stop offset="28%" stop-color="#e8c38d" stop-opacity=".65"/>
+          <stop offset="50%" stop-color="#ffe8b9" stop-opacity=".92"/>
+          <stop offset="72%" stop-color="#e8c38d" stop-opacity=".65"/>
+          <stop offset="100%" stop-color="#c9955d" stop-opacity="0"/>
+         </linearGradient>
+         <linearGradient id="lead-arch-stroke" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffe5b5" stop-opacity=".82"/>
+          <stop offset="72%" stop-color="#c9955d" stop-opacity=".3"/>
+          <stop offset="100%" stop-color="#c9955d" stop-opacity="0"/>
+         </linearGradient>
+        </defs>
+        <path d="M148 168V106a92 92 0 0 1 184 0v62" stroke="url(#lead-arch-stroke)" stroke-width="1.25"/>
+        <path d="M164 168V108a76 76 0 0 1 152 0v60" stroke="url(#lead-arch-stroke)" stroke-width=".75" stroke-dasharray="3 5"/>
+        <path d="M240 10 244 15 240 20 236 15Z" fill="#ffe5b5" fill-opacity=".8"/>
+        <line x1="56" y1="86" x2="188" y2="86" stroke="url(#lead-brass-line)" stroke-width="1.25"/>
+        <line x1="292" y1="86" x2="424" y2="86" stroke="url(#lead-brass-line)" stroke-width="1.25"/>
+        <circle class="lead-spark lead-spark-left" cx="122" cy="86" r="3" fill="#ffe8b9"/>
+        <circle class="lead-spark lead-spark-right" cx="358" cy="86" r="3" fill="#ffe8b9"/>
+       </svg>
+       <div class="lead-relay">
+        <span class="lead-node lead-node-inbox">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </span>
+        <span class="lead-artifact">
+         <img class="lead-switchboard" src="/connect/brand/switchboard.webp" width="288" height="288" alt="" loading="lazy" decoding="async"/>
+         <span class="lead-lamp-glow"></span>
+        </span>
+        <span class="lead-node lead-node-sms">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1.1-4.8A8 8 0 1 1 21 12Z"/><path d="M8.5 11.5h7M8.5 14.5h4.5"/></svg>
+        </span>
+       </div>
+      </div>
+      <div class="lead-tabs" role="tablist" aria-label="Lead Alerts demo steps">
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-inbox" aria-selected="true" tabindex="0" data-stage-target="inbox">1. Inbox</button>
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-sms" aria-selected="false" tabindex="-1" data-stage-target="sms">2. Text alert</button>
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-reminder" aria-selected="false" tabindex="-1" data-stage-target="reminder">3. Next day</button>
+      </div>
+      <div class="lead-panels">
+       <div role="tabpanel" id="lead-panel-inbox" aria-labelledby="lead-tab-inbox" tabindex="0">
+        <div class="lead-panel-body">
+         <div class="lead-msg-head">
+          <span class="lead-msg-kicker">One monitored inbox</span>
+          <span class="lead-msg-flag">Flagged: likely quote request</span>
+         </div>
+         <p class="lead-msg-title">Estimate request with photos</p>
+         <p class="lead-msg-copy">“Hi, sending two photos of the back walkway that needs repair. Could you let me know what an estimate looks like?”</p>
+         <div class="lead-attachments" aria-hidden="true">
+          <span class="lead-thumb">
+           <svg viewBox="0 0 56 36" fill="none" focusable="false">
+            <rect x=".75" y=".75" width="54.5" height="34.5" rx="5" fill="#1b0e1e" stroke="#e8c38d" stroke-opacity=".35"/>
+            <path d="M8 29 20 17l8 7 7-6 13 11" stroke="#e8c38d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18" cy="12" r="2.6" fill="#ffe8b9" fill-opacity=".85"/>
+           </svg>
+           <span>photo-1.jpg</span>
+          </span>
+          <span class="lead-thumb">
+           <svg viewBox="0 0 56 36" fill="none" focusable="false">
+            <rect x=".75" y=".75" width="54.5" height="34.5" rx="5" fill="#1b0e1e" stroke="#e8c38d" stroke-opacity=".35"/>
+            <path d="M9 28h38M14 28V16l14-6 14 6v12" stroke="#e8c38d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 28v-7h8v7" stroke="#ffe8b9" stroke-width="1.2"/>
+           </svg>
+           <span>photo-2.jpg</span>
+          </span>
+         </div>
+        </div>
+       </div>
+       <div role="tabpanel" id="lead-panel-sms" aria-labelledby="lead-tab-sms" hidden>
+        <div class="lead-panel-body">
+         <div class="lead-msg-head">
+          <span class="lead-msg-kicker">Short SMS summary</span>
+          <span class="lead-msg-flag">Illustrative sample</span>
+         </div>
+         <div class="lead-sms-preview">
+          <p class="lead-sms-sender">Lead Alerts (Demo)</p>
+          <p class="lead-sms-text">Likely quote request with 2 photos: customer asking for a walkway repair estimate.</p>
+          <p class="lead-sms-link">Link to original email <span aria-hidden="true">↗</span></p>
+         </div>
+         <p class="lead-msg-note">Jumps straight to the original email thread so you can reply on your terms.</p>
+        </div>
+       </div>
+       <div role="tabpanel" id="lead-panel-reminder" aria-labelledby="lead-tab-reminder" hidden>
+        <div class="lead-panel-body">
+         <div class="lead-msg-head">
+          <span class="lead-msg-kicker">Next-business-day safeguard</span>
+          <span class="lead-msg-flag" data-lead-reminder-status>1 reminder queued</span>
+         </div>
+         <p class="lead-msg-title" data-lead-reminder-title>One reminder if still unmarked</p>
+         <p class="lead-msg-copy" data-lead-reminder-copy>If nobody marks the request handled, Lead Alerts sends one follow-up reminder the next business day, then stays quiet. No automatic customer replies.</p>
+         <p class="lead-msg-note">You decide what to quote, what to say, and when to book.</p>
+        </div>
+       </div>
+      </div>
+      <div class="lead-stage-foot">
+       <span class="lead-foot-hint">Interactive sample control</span>
+       <button type="button" class="lead-handle-toggle" aria-pressed="false" data-lead-handle-toggle>
+        <span class="lead-toggle-dot" aria-hidden="true"></span>
+        <span data-lead-toggle-label>Mark sample handled</span>
+       </button>
+      </div>
+      <p class="lead-sr-only" aria-live="polite" data-lead-live></p>
+     </div>
     </div>
    </section>
    <section aria-labelledby="how-title" class="section wrap" id="how">
@@ -323,9 +459,9 @@
        </span>
       </a>
       <p>
-       AI consultation, workflow design, and hands-on implementation.
+       AI consultation, workflow design, and proposed service concepts.
        <br/>
-       A service of BDT Talent Group. Houston, Texas.
+       A live prospect demo from BDT Talent Group. Houston, Texas.
       </p>
      </div>
      <div class="footer-links">
@@ -337,6 +473,9 @@
       </a>
       <a href="/connect/#service-preview">
        What we do
+      </a>
+      <a href="/connect/#lead-alerts">
+       Lead Alerts
       </a>
       <a href="/connect/#connect-contact">
        Request a consultation
