@@ -22,8 +22,8 @@
   <link href="/connect/icon.svg" rel="icon" type="image/svg+xml"/>
   <link as="font" crossorigin="" href="/connect/fonts/playfair-latin.woff2" rel="preload" type="font/woff2"/>
   <link as="font" crossorigin="" href="/connect/fonts/inter-latin.woff2" rel="preload" type="font/woff2"/>
-  <link href="/connect/styles/noir.css?v=20261223-lead-alerts" rel="stylesheet"/>
-  <script defer src="/connect/scripts/experience.js?v=20261223-lead-alerts"></script>
+  <link href="/connect/styles/noir.css?v=20261223-lead-alerts-2" rel="stylesheet"/>
+  <script defer src="/connect/scripts/experience.js?v=20261223-lead-alerts-2"></script>
   <script defer="" src="/assets/form-handler.js?v=20261009"></script>
   <script defer="" src="/connect/scripts/consultation.js?v=20261212-brass">
   </script>
@@ -191,21 +191,21 @@
      <div class="lead-alerts-copy">
       <p class="eyebrow">PROPOSED SERVICE · LEAD ALERTS</p>
       <h2 id="lead-alerts-title">Don’t lose a job because <span class="gold">nobody saw the email.</span></h2>
-      <p>A customer sends photos and asks for an estimate. You’re out on a job. By the time you see the email, they’ve already called someone else.</p>
-      <p>Lead Alerts is designed to flag likely quote requests in one inbox and text you a short summary with a link to the original email. If nobody marks it handled, you get one reminder the next business day. You still decide what to quote, what to say, and when to book.</p>
+      <p>You’re on a job. A customer emails photos for a walkway repair quote.</p>
+      <p>Lead Alerts would flag likely quote requests in one inbox and text you a summary with a link to the email. You’d get one reminder the next business day unless someone marks the request handled. You decide how to reply.</p>
       <div class="lead-alerts-actions">
        <a class="button" href="#connect-contact" data-spotlight>
-        Ask about a pilot
+        Ask about a Lead Alerts pilot
         <svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
         <span class="rim" aria-hidden="true"></span>
        </a>
-       <p class="lead-demo-caption">Concept demo only. No live inbox or SMS is connected.</p>
+       <p class="lead-demo-caption">Concept demo only. No inbox or SMS connected.</p>
       </div>
      </div>
      <div class="lead-stage glass" data-spotlight data-stage="inbox" data-handled="false">
       <div class="lead-stage-bar">
-       <span class="lead-stage-meta">Concept preview · Sample flow</span>
-       <span class="lead-stage-state" data-lead-state-label>Sample: Waiting for review</span>
+       <span class="lead-stage-meta">Sample request</span>
+       <span class="lead-stage-state" data-lead-state-label>Awaiting review</span>
       </div>
       <div class="lead-niche" aria-hidden="true">
        <svg class="lead-arch-frame" viewBox="0 0 480 170" fill="none" focusable="false">
@@ -245,9 +245,9 @@
        </div>
       </div>
       <div class="lead-tabs" role="tablist" aria-label="Lead Alerts demo steps">
-       <button type="button" class="lead-tab" role="tab" id="lead-tab-inbox" aria-selected="true" tabindex="0" data-stage-target="inbox">1. Inbox</button>
-       <button type="button" class="lead-tab" role="tab" id="lead-tab-sms" aria-selected="false" tabindex="-1" data-stage-target="sms">2. Text alert</button>
-       <button type="button" class="lead-tab" role="tab" id="lead-tab-reminder" aria-selected="false" tabindex="-1" data-stage-target="reminder">3. Next day</button>
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-inbox" aria-controls="lead-panel-inbox" aria-selected="true" tabindex="0" data-stage-target="inbox">1. Inbox</button>
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-sms" aria-controls="lead-panel-sms" aria-selected="false" tabindex="-1" data-stage-target="sms">2. Text alert</button>
+       <button type="button" class="lead-tab" role="tab" id="lead-tab-reminder" aria-controls="lead-panel-reminder" aria-selected="false" tabindex="-1" data-stage-target="reminder">3. Reminder</button>
       </div>
       <div class="lead-panels">
        <div role="tabpanel" id="lead-panel-inbox" aria-labelledby="lead-tab-inbox" tabindex="0">
@@ -287,28 +287,26 @@
          <div class="lead-sms-preview">
           <p class="lead-sms-sender">Lead Alerts (Demo)</p>
           <p class="lead-sms-text">Likely quote request with 2 photos: customer asking for a walkway repair estimate.</p>
-          <p class="lead-sms-link">Link to original email <span aria-hidden="true">↗</span></p>
          </div>
-         <p class="lead-msg-note">Jumps straight to the original email thread so you can reply on your terms.</p>
+         <p class="lead-msg-note">The text would include a link to the original email and photos.</p>
         </div>
        </div>
        <div role="tabpanel" id="lead-panel-reminder" aria-labelledby="lead-tab-reminder" hidden>
         <div class="lead-panel-body">
          <div class="lead-msg-head">
-          <span class="lead-msg-kicker">Next-business-day safeguard</span>
-          <span class="lead-msg-flag" data-lead-reminder-status>1 reminder queued</span>
+          <span class="lead-msg-kicker">Next business day</span>
          </div>
-         <p class="lead-msg-title" data-lead-reminder-title>One reminder if still unmarked</p>
-         <p class="lead-msg-copy" data-lead-reminder-copy>If nobody marks the request handled, Lead Alerts sends one follow-up reminder the next business day, then stays quiet. No automatic customer replies.</p>
-         <p class="lead-msg-note">You decide what to quote, what to say, and when to book.</p>
+         <p class="lead-msg-title" data-lead-reminder-title>Still waiting for review?</p>
+         <p class="lead-msg-copy" data-lead-reminder-copy>You’d get one reminder about the walkway estimate, then no more alerts for this request.</p>
+         <p class="lead-msg-note">Lead Alerts would never reply to the customer.</p>
         </div>
        </div>
       </div>
       <div class="lead-stage-foot">
-       <span class="lead-foot-hint">Interactive sample control</span>
+       <span class="lead-foot-hint" data-lead-reminder-status>Reminder pending</span>
        <button type="button" class="lead-handle-toggle" aria-pressed="false" data-lead-handle-toggle>
         <span class="lead-toggle-dot" aria-hidden="true"></span>
-        <span data-lead-toggle-label>Mark sample handled</span>
+        <span data-lead-toggle-label>Mark as handled</span>
        </button>
       </div>
       <p class="lead-sr-only" aria-live="polite" data-lead-live></p>
