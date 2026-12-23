@@ -1,0 +1,215 @@
+/*
+ * Homepage lighting. Decoration only: site.css owns the layout, and the page is
+ * complete without this file. Light plays on the silk, the silver logo and the
+ * metal artwork; nothing here changes the size or position of content.
+ */
+
+/* ── Living silk (stage.js draws it; the still image is the fallback) ──── */
+.hero-light canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+/* Fade the moving silk in over the still one before letting that go. */
+.hero-light.is-live canvas { opacity: .82; }
+.hero-light.is-live img { opacity: 0; transition: opacity 1s ease .7s; }
+@media (max-width: 960px) {
+  .hero-light.is-live canvas { opacity: .66; }
+}
+/* The same quarter turn as the still image in portrait. */
+@container (aspect-ratio < 1) {
+  .hero-light canvas {
+    transform-origin: 0 0;
+    transform: rotate(90deg) scaleY(-1);
+    width: 100cqh;
+    height: 100cqw;
+  }
+}
+
+/* ── Gleam ─────────────────────────────────────────────────────────────── */
+/* Both blends leave black alone, so the light lands only on the metal. Dodge
+   suits the neutral silver logo; on tinted blacks it would split into color. */
+@keyframes crest-gleam {
+  0%, 12% { transform: translateX(-130%) skewX(-16deg); }
+  52%, 100% { transform: translateX(330%) skewX(-16deg); }
+}
+@keyframes gleam-pass {
+  from { transform: translateX(-140%) skewX(-16deg); }
+  to { transform: translateX(340%) skewX(-16deg); }
+}
+.product-banner,
+.ledger-media,
+.editorial-frame {
+  position: relative;
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .hero-crest::after {
+    content: "";
+    position: absolute;
+    inset: -10% auto -10% 0;
+    width: 32%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 246 230 / 62%) 50%, transparent);
+    mix-blend-mode: color-dodge;
+    transform: translateX(-130%) skewX(-16deg);
+    animation: crest-gleam 8s ease-in-out 1.2s infinite paused;
+  }
+  .hero.in-view .hero-crest::after { animation-play-state: running; }
+
+  /* One pass as each piece rises through the screen, driven by the scroll. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 50%) {
+    :is(.product-banner, .ledger-media, .poster-frame)::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: -10% auto -10% 0;
+      width: 36%;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgb(255 240 212 / 72%) 50%, transparent);
+      mix-blend-mode: overlay;
+      animation: gleam-pass linear both;
+      animation-timeline: --piece;
+      animation-range: entry 70% cover 68%;
+    }
+    :is(.product-banner, .ledger-media, .poster-frame) { view-timeline: --piece block; }
+  }
+}
+/* The same light follows a mouse or pen. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :is(.product-banner, .ledger-media, .editorial-frame)::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -190px;
+    left: -190px;
+    width: 380px;
+    height: 380px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(closest-side, rgb(255 240 212 / 88%), rgb(255 232 196 / 30%) 56%, transparent);
+    mix-blend-mode: overlay;
+    transform: translate(var(--x, 50%), var(--y, 50%));
+    transition: opacity .35s ease;
+  }
+  /* A photograph needs a gentler light than metal does. */
+  .portrait-col .editorial-frame::after { mix-blend-mode: soft-light; }
+  :is(.product-banner, .ledger-media, .editorial-frame).lit::after { opacity: 1; }
+  .editorial-frame { transition: border-color .35s ease; }
+  .editorial-frame.lit { border-color: var(--rule-strong); }
+}
+
+/* ── The dark walls ────────────────────────────────────────────────────── */
+.band { isolation: isolate; }
+
+/* The hero's silk hangs at the edges of the quieter sections. */
+:is(#about, #services, #contact)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("./hero-silk.webp") 100% 50% / auto max(100%, 860px) no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 44% 50% at 100% 50%, #000 8%, transparent);
+  mask-image: radial-gradient(ellipse 44% 50% at 100% 50%, #000 8%, transparent);
+  opacity: .6;
+}
+#services::before {
+  background-position: 0 50%;
+  -webkit-mask-image: radial-gradient(ellipse 27% 50% at 0 50%, #000 8%, transparent);
+  mask-image: radial-gradient(ellipse 27% 50% at 0 50%, #000 8%, transparent);
+}
+
+/* Each picture lights the wall behind it in its own colors. */
+.plate-stage, .poster-frame { --cast-size: 90px; }
+.art-plate:first-child .plate-stage {
+  box-shadow: -14px 12px var(--cast-size) -26px rgb(255 64 170 / 34%), 14px -8px var(--cast-size) -26px rgb(40 190 255 / 26%);
+}
+.art-plate:last-child .plate-stage {
+  box-shadow: -14px 12px var(--cast-size) -26px rgb(190 60 255 / 34%), 14px -8px var(--cast-size) -26px rgb(50 130 255 / 30%);
+}
+:is(#catholic-daily, #add-me)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse min(620px, 72vw) 560px at 50% min(460px, 40%), rgb(36 104 58 / 34%), transparent),
+    radial-gradient(ellipse min(900px, 96vw) 320px at 50% min(700px, 56%), rgb(196 146 62 / 11%), transparent);
+}
+#add-me::before {
+  background:
+    radial-gradient(ellipse min(640px, 76vw) 540px at 50% min(420px, 40%), rgb(176 124 52 / 24%), transparent),
+    radial-gradient(ellipse min(900px, 96vw) 340px at 50% min(660px, 56%), rgb(98 34 70 / 26%), transparent);
+}
+
+/* The logo's bar and diamond open across the top of each section. */
+.band:not(#add-me)::after {
+  --bar: polygon(
+    0 46%, calc(50% - 5px) 46%, 50% 0, calc(50% + 5px) 46%, 100% 46%,
+    100% 58%, calc(50% + 5px) 58%, 50% 100%, calc(50% - 5px) 58%, 0 58%
+  );
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: min(460px, 62vw);
+  height: 9px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gold) 42%, var(--gold-hi) 50%, var(--gold) 58%, transparent);
+  clip-path: var(--bar);
+}
+@keyframes bar-open {
+  from {
+    opacity: 0;
+    clip-path: polygon(
+      calc(50% - 5px) 46%, calc(50% - 5px) 46%, 50% 0, calc(50% + 5px) 46%, calc(50% + 5px) 46%,
+      calc(50% + 5px) 58%, calc(50% + 5px) 58%, 50% 100%, calc(50% - 5px) 58%, calc(50% - 5px) 58%
+    );
+  }
+  30% { opacity: 1; }
+}
+@keyframes drape {
+  from { transform: translateY(-36px); }
+  to { transform: translateY(36px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 50%) {
+    .band:not(#add-me)::after {
+      animation: bar-open ease-out both;
+      animation-timeline: view(block);
+      animation-range: cover 6% cover 40%;
+    }
+    :is(#about, #services, #contact) { view-timeline: --wall block; }
+    :is(#about, #services, #contact)::before {
+      animation: drape linear both;
+      animation-timeline: --wall;
+    }
+  }
+}
+@media (max-width: 960px) {
+  /* The hero blends straight into Products here, with no rule between them. */
+  #products.band:not(#add-me)::after { content: none; }
+  .plate-stage, .poster-frame { --cast-size: 60px; }
+  :is(#about, #services, #contact)::before {
+    -webkit-mask-image: radial-gradient(ellipse 88% 42% at 100% 46%, #000 4%, transparent);
+    mask-image: radial-gradient(ellipse 88% 42% at 100% 46%, #000 4%, transparent);
+    opacity: .32;
+  }
+  #services::before {
+    -webkit-mask-image: radial-gradient(ellipse 88% 42% at 0 46%, #000 4%, transparent);
+    mask-image: radial-gradient(ellipse 88% 42% at 0 46%, #000 4%, transparent);
+  }
+}
+@media (forced-colors: active), print {
+  .band::before, .band::after, .hero-light canvas { display: none !important; }
+  .plate-stage { box-shadow: none !important; }
+}
