@@ -11,6 +11,8 @@
   const reminderStatus = stage.querySelector('[data-lead-reminder-status]');
   const reminderTitle = stage.querySelector('[data-lead-reminder-title]');
   const reminderCopy = stage.querySelector('[data-lead-reminder-copy]');
+  const pendingTitle = reminderTitle?.textContent;
+  const pendingCopy = reminderCopy?.textContent;
   const liveRegion = stage.querySelector('[data-lead-live]');
 
   function selectTab(nextTab, moveFocus = false) {
@@ -50,18 +52,18 @@
       const handled = handleToggle.getAttribute('aria-pressed') !== 'true';
       handleToggle.setAttribute('aria-pressed', String(handled));
       stage.dataset.handled = String(handled);
-      if (toggleLabel) toggleLabel.textContent = handled ? 'Marked handled (Reset)' : 'Mark sample handled';
-      if (stateLabel) stateLabel.textContent = handled ? 'Sample: Marked handled' : 'Sample: Waiting for review';
-      if (reminderStatus) reminderStatus.textContent = handled ? 'Reminder cleared' : '1 reminder queued';
+      if (toggleLabel) toggleLabel.textContent = handled ? 'Reset sample' : 'Mark as handled';
+      if (stateLabel) stateLabel.textContent = handled ? 'Handled' : 'Awaiting review';
+      if (reminderStatus) reminderStatus.textContent = handled ? 'Reminder cleared' : 'Reminder pending';
       if (reminderTitle) {
         reminderTitle.textContent = handled
-          ? 'Marked handled. Reminder cleared.'
-          : 'One reminder if still unmarked';
+          ? 'No reminder needed'
+          : pendingTitle;
       }
       if (reminderCopy) {
         reminderCopy.textContent = handled
-          ? 'Because this sample request was marked handled, no next-business-day reminder will be sent.'
-          : 'If nobody marks the request handled, Lead Alerts sends one follow-up reminder the next business day, then stays quiet. No automatic customer replies.';
+          ? 'You marked the walkway request handled, so you’d get no reminder for it.'
+          : pendingCopy;
       }
       if (liveRegion) {
         liveRegion.textContent = handled
