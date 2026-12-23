@@ -14,10 +14,65 @@
   const pendingTitle = reminderTitle?.textContent;
   const pendingCopy = reminderCopy?.textContent;
   const liveRegion = stage.querySelector('[data-lead-live]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+
+  // Act out the chosen step once: a light leaves the inbox, wakes the lamp and
+  // reaches the phone. A new choice replaces whatever is still playing.
+  let playing = [];
+  function animate(selector, frames, options) {
+    stage.querySelectorAll(selector).forEach((element, i) => {
+      if (!element.animate) return;
+      const { stagger = 0, delay = 0, ...rest } = options;
+      playing.push(element.animate(frames, {
+        easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards', ...rest, delay: delay + i * stagger,
+      }));
+    });
+  }
+  function ring(node, delay, iterations = 1) {
+    animate(node, [
+      { boxShadow: '0 0 0 0 rgb(255 226 170 / 70%)' },
+      { boxShadow: '0 0 0 20px rgb(255 226 170 / 0%)' },
+    ], { duration: 760, delay, iterations });
+  }
+  function travel(spark, delay) {
+    animate(spark, [
+      { opacity: 0, transform: 'translateX(-60px)' },
+      { opacity: 1, offset: .2 },
+      { opacity: 1, offset: .8 },
+      { opacity: 0, transform: 'translateX(60px)' },
+    ], { duration: 520, delay, easing: 'ease-in-out' });
+  }
+  function act(step) {
+    playing.forEach(animation => animation.cancel());
+    playing = [];
+    if (calm.matches) return;
+    animate(`#lead-panel-${step} .lead-panel-body > *`, [
+      { opacity: 0, transform: 'translateY(9px)' },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 380, stagger: 65 });
+    if (step === 'inbox') ring('.lead-node-inbox', 0);
+    if (step === 'sms') {
+      travel('.lead-spark-left', 0);
+      animate('.lead-artifact', [
+        { filter: 'none' },
+        { filter: 'brightness(1.5) drop-shadow(0 0 16px rgb(255 190 92 / 70%))' },
+        { filter: 'none' },
+      ], { duration: 640, delay: 420 });
+      travel('.lead-spark-right', 720);
+      ring('.lead-node-sms', 1140);
+    }
+    if (step === 'reminder') {
+      animate('.lead-node-sms .icon', [
+        { rotate: '0deg' }, { rotate: '-14deg' }, { rotate: '12deg' }, { rotate: '-8deg' }, { rotate: '0deg' },
+      ], { duration: 560, delay: 120 });
+      ring('.lead-node-sms', 120);
+    }
+  }
 
   function selectTab(nextTab, moveFocus = false) {
     const index = tabs.indexOf(nextTab);
     if (index === -1) return;
+    const changed = nextTab.getAttribute('aria-selected') !== 'true';
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
@@ -30,6 +85,7 @@
       }
     });
     stage.dataset.stage = nextTab.dataset.stageTarget || 'inbox';
+    if (changed) act(stage.dataset.stage);
     if (moveFocus) nextTab.focus();
   }
 
