@@ -1,3 +1,77 @@
+/* Interactive Lead Alerts demo stage. Runs regardless of reduced motion. */
+(() => {
+  const stage = document.querySelector('.lead-stage');
+  if (!stage) return;
+
+  const tabs = [...stage.querySelectorAll('[role="tab"]')];
+  const panels = [...stage.querySelectorAll('[role="tabpanel"]')];
+  const handleToggle = stage.querySelector('[data-lead-handle-toggle]');
+  const toggleLabel = stage.querySelector('[data-lead-toggle-label]');
+  const stateLabel = stage.querySelector('[data-lead-state-label]');
+  const reminderStatus = stage.querySelector('[data-lead-reminder-status]');
+  const reminderTitle = stage.querySelector('[data-lead-reminder-title]');
+  const reminderCopy = stage.querySelector('[data-lead-reminder-copy]');
+  const liveRegion = stage.querySelector('[data-lead-live]');
+
+  function selectTab(nextTab, moveFocus = false) {
+    const index = tabs.indexOf(nextTab);
+    if (index === -1) return;
+    tabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      const panel = panels[i];
+      if (panel) {
+        panel.hidden = !active;
+        if (active) panel.setAttribute('tabindex', '0');
+        else panel.removeAttribute('tabindex');
+      }
+    });
+    stage.dataset.stage = nextTab.dataset.stageTarget || 'inbox';
+    if (moveFocus) nextTab.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      let targetIndex;
+      if (event.key === 'ArrowRight') targetIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') targetIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') targetIndex = 0;
+      else if (event.key === 'End') targetIndex = tabs.length - 1;
+      if (targetIndex === undefined) return;
+      event.preventDefault();
+      selectTab(tabs[targetIndex], true);
+    });
+  });
+
+  if (handleToggle) {
+    handleToggle.addEventListener('click', () => {
+      const handled = handleToggle.getAttribute('aria-pressed') !== 'true';
+      handleToggle.setAttribute('aria-pressed', String(handled));
+      stage.dataset.handled = String(handled);
+      if (toggleLabel) toggleLabel.textContent = handled ? 'Marked handled (Reset)' : 'Mark sample handled';
+      if (stateLabel) stateLabel.textContent = handled ? 'Sample: Marked handled' : 'Sample: Waiting for review';
+      if (reminderStatus) reminderStatus.textContent = handled ? 'Reminder cleared' : '1 reminder queued';
+      if (reminderTitle) {
+        reminderTitle.textContent = handled
+          ? 'Marked handled. Reminder cleared.'
+          : 'One reminder if still unmarked';
+      }
+      if (reminderCopy) {
+        reminderCopy.textContent = handled
+          ? 'Because this sample request was marked handled, no next-business-day reminder will be sent.'
+          : 'If nobody marks the request handled, Lead Alerts sends one follow-up reminder the next business day, then stays quiet. No automatic customer replies.';
+      }
+      if (liveRegion) {
+        liveRegion.textContent = handled
+          ? 'Demo updated: sample request marked handled and next-day reminder cleared.'
+          : 'Demo reset: sample request waiting for review with one next-business-day reminder queued.';
+      }
+    });
+  }
+})();
+
 /* Landing-page decoration only. The artwork is complete without this script. */
 (() => {
   if (!('IntersectionObserver' in window)) return;
@@ -13,7 +87,7 @@
   const cards = [...services.querySelectorAll('.card')];
   const surfaces = document.querySelectorAll('[data-spotlight]');
   const scenes = document.querySelectorAll(
-    '.hero, .hero-stage, .workflow-cards, .services, .exhibit, #how, .consultation-section, .call-option, .inquiry-form .button'
+    '.hero, .hero-stage, .workflow-cards, .services, .exhibit, .lead-alerts-section, #how, .consultation-section, .call-option, .inquiry-form .button'
   );
   let running = false;
   let frame;
